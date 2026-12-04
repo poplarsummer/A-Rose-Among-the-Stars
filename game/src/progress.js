@@ -1,5 +1,5 @@
 const key = 'a-rose-among-the-stars-v1';
-const version = 2;
+const version = 3;
 
 export function isUnlocked(chapter, progress) {
   return !chapter.requires
@@ -23,6 +23,7 @@ export function readProgress(route) {
       muted: saved.muted === true,
       legacyLampUnlocked: saved.legacyLampUnlocked === true
         || (saved.version === undefined && chapters.b612?.complete === true)
+        || (saved.version === 2 && chapters.king?.complete === true)
     };
     const chapter = route.find(({id}) => id === saved.current);
     if (chapter && isUnlocked(chapter, progress)) progress.current = chapter.id;

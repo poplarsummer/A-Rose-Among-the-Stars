@@ -2,6 +2,7 @@ export function createSound() {
   let audio;
   let volume;
   let wind;
+  let clap;
   let muted = false;
 
   function start() {
@@ -33,8 +34,42 @@ export function createSound() {
     audio.resume().catch(() => {});
   }
 
-  function sound(kind) {
+  function clapSound(kind, {pan = 0, gain = 1} = {}) {
+    if (!clap) {
+      clap = audio.createBuffer(1, Math.ceil(audio.sampleRate * .22), audio.sampleRate);
+      const samples = clap.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        const t = i / audio.sampleRate;
+        const bursts = Math.exp(-t * 95)
+          + (t >= .009 ? .66 * Math.exp(-(t - .009) * 110) : 0)
+          + (t >= .019 ? .42 * Math.exp(-(t - .019) * 115) : 0);
+        samples[i] = (2 * Math.random() - 1) * (bursts * .57 + .18 * Math.exp(-t * 29));
+      }
+    }
+    const source = audio.createBufferSource();
+    source.buffer = clap;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = kind === 'echo' ? 1500 : 4200;
+    const strength = audio.createGain();
+    strength.gain.value = Math.max(0, Math.min(1, gain)) * (kind === 'echo' ? .75 : 1);
+    source.connect(filter).connect(strength);
+    if (typeof audio.createStereoPanner === 'function') {
+      const stereo = audio.createStereoPanner();
+      stereo.pan.value = Math.max(-1, Math.min(1, pan));
+      strength.connect(stereo).connect(volume);
+    } else {
+      strength.connect(volume);
+    }
+    source.start();
+  }
+
+  function sound(kind, options) {
     if (!audio) return;
+    if (kind === 'clap' || kind === 'echo') {
+      clapSound(kind, options);
+      return;
+    }
     const notes = {
       wood: [187, 128, .18, 'triangle'],
       glass: [934, 668, .33, 'sine'],

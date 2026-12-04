@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createB612} from './chapters/b612.js';
 import {createKing} from './chapters/king.js';
+import {createVanity} from './chapters/vanity.js';
 import {createLamp} from './chapters/lamp.js';
 import {createCover} from './cover.js';
 import {isUnlocked, readProgress, writeProgress} from './progress.js';
@@ -27,7 +28,8 @@ function run() {
   const chapters = [
     {id: 'b612', name: 'B 612 的傍晚', location: 'B 612', create: createB612},
     {id: 'king', name: '325 号星球的国王', location: '小行星 325', requires: 'b612', create: createKing},
-    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'king', create: createLamp}
+    {id: 'vanity', name: '326 号星球的爱虚荣者', location: '小行星 326', requires: 'king', create: createVanity},
+    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'vanity', create: createLamp}
   ];
   const progress = readProgress(chapters);
   const audio = createSound();
@@ -437,9 +439,10 @@ function run() {
       if (elapsed >= completeAt) {
         completeAt = Infinity;
         if (current.id === 'lamp') {
-          ui.endingNote.textContent = progress.chapters.king?.complete
-            ? '三页手记都写好了。你随时可以回来，再走一次这段路。'
-            : '手记里还夹着国王的一页。沿着那一页，就能到 325 号星球。';
+          const next = chapters.find(chapter => !progress.chapters[chapter.id]?.complete);
+          ui.endingNote.textContent = next
+            ? `手记里还有一页等着你。翻开「${next.name}」，继续走这段路。`
+            : '四页手记都写好了。你随时可以回来，再走一次这段路。';
           pauseFor(ui.ending);
         } else showJournal();
       }
