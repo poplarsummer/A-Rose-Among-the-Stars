@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {createB612} from './chapters/b612.js';
+import {createKing} from './chapters/king.js';
 import {createLamp} from './chapters/lamp.js';
 import {createCover} from './cover.js';
-import {readProgress, writeProgress} from './progress.js';
+import {isUnlocked, readProgress, writeProgress} from './progress.js';
 import {createSound} from './sound.js';
 
 const get = id => document.getElementById(id);
@@ -10,7 +11,7 @@ const ui = Object.fromEntries([
   'viewport', 'cover', 'start', 'coverJournal', 'hud', 'chapterNumber', 'chapterTitle',
   'objective', 'mute', 'openJournal', 'reticle', 'prompt', 'message', 'resumeCanvas', 'lookControl',
   'journal', 'journalNote', 'closeJournal', 'journalResume', 'entries', 'ending',
-  'endJournal', 'endStay'
+  'endingNote', 'endJournal', 'endStay'
 ].map(id => [id, get(id)]));
 
 try {
@@ -25,9 +26,10 @@ try {
 function run() {
   const chapters = [
     {id: 'b612', name: 'B 612 的傍晚', location: 'B 612', create: createB612},
-    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', create: createLamp}
+    {id: 'king', name: '325 号星球的国王', location: '小行星 325', requires: 'b612', create: createKing},
+    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'king', create: createLamp}
   ];
-  const progress = readProgress();
+  const progress = readProgress(chapters);
   const audio = createSound();
   audio.mute(progress.muted);
 
@@ -129,10 +131,6 @@ function run() {
     for (const geometry of geometries) geometry.dispose();
   }
 
-  function unlocked(chapter) {
-    return chapter.id === 'b612' || progress.chapters.b612?.complete === true;
-  }
-
   function enter(chapter) {
     level?.onExit?.();
     release();
@@ -185,6 +183,7 @@ function run() {
   }
 
   function renderJournal() {
+    const next = chapters.find(chapter => isUnlocked(chapter, progress) && !progress.chapters[chapter.id]?.complete);
     ui.entries.replaceChildren(...chapters.map(chapter => {
       const row = document.createElement('button');
       row.className = 'entry';
@@ -192,8 +191,12 @@ function run() {
       const badge = document.createElement('span');
       title.textContent = chapter.name;
       const state = progress.chapters[chapter.id];
-      badge.textContent = !unlocked(chapter) ? '待解锁' : state?.complete ? '已到访' : state ? '继续探索' : '出发';
-      row.disabled = !unlocked(chapter);
+      const unlocked = isUnlocked(chapter, progress);
+      badge.textContent = !unlocked ? '待解锁'
+        : state?.complete ? '已到访'
+        : state ? '继续探索'
+        : chapter === next && chapter.requires ? '推荐下一站' : '出发';
+      row.disabled = !unlocked;
       row.append(title, badge);
       row.onclick = () => {
         ui.journal.close();
@@ -329,7 +332,7 @@ function run() {
 
   function targetAtCenter() {
     ray.setFromCamera(center, camera);
-    const roots = entries.filter(entry => entry !== held && entry.object.visible);
+    const roots = entries.filter(entry => entry !== held && entry.object.visible && entry.canTarget?.() !== false);
     const hits = ray.intersectObjects(roots.map(entry => entry.object), true);
     for (const hit of hits) {
       let node = hit.object;
@@ -433,8 +436,12 @@ function run() {
       if (elapsed >= messageUntil) ui.message.textContent = '';
       if (elapsed >= completeAt) {
         completeAt = Infinity;
-        if (current.id === 'lamp') pauseFor(ui.ending);
-        else showJournal();
+        if (current.id === 'lamp') {
+          ui.endingNote.textContent = progress.chapters.king?.complete
+            ? '三页手记都写好了。你随时可以回来，再走一次这段路。'
+            : '手记里还夹着国王的一页。沿着那一页，就能到 325 号星球。';
+          pauseFor(ui.ending);
+        } else showJournal();
       }
     }
     renderer.render(scene, camera);

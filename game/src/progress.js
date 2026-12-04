@@ -1,20 +1,32 @@
 const key = 'a-rose-among-the-stars-v1';
+const version = 2;
 
-export function readProgress() {
-  const empty = {current: 'b612', chapters: {}, muted: false};
+export function isUnlocked(chapter, progress) {
+  return !chapter.requires
+    || progress.chapters[chapter.requires]?.complete === true
+    || (chapter.id === 'lamp' && progress.legacyLampUnlocked);
+}
+
+export function readProgress(route) {
+  const empty = {version, current: route[0].id, chapters: {}, muted: false, legacyLampUnlocked: false};
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (!saved || typeof saved.chapters !== 'object' || !saved.chapters) return empty;
     const chapters = {};
-    for (const id of ['b612', 'lamp']) {
+    for (const {id} of route) {
       const data = saved.chapters[id];
       if (data && typeof data === 'object' && !Array.isArray(data)) chapters[id] = data;
     }
-    return {
+    const progress = {
+      ...empty,
       chapters,
-      current: saved.current === 'lamp' && chapters.b612?.complete ? 'lamp' : 'b612',
-      muted: saved.muted === true
+      muted: saved.muted === true,
+      legacyLampUnlocked: saved.legacyLampUnlocked === true
+        || (saved.version === undefined && chapters.b612?.complete === true)
     };
+    const chapter = route.find(({id}) => id === saved.current);
+    if (chapter && isUnlocked(chapter, progress)) progress.current = chapter.id;
+    return progress;
   } catch {
     return empty;
   }
