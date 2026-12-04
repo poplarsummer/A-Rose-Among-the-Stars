@@ -7,6 +7,8 @@ import {createCover} from './cover.js';
 import {isUnlocked, readProgress, writeProgress} from './progress.js';
 import {createSound} from './sound.js';
 
+const rotationStep = Math.PI / 12;
+
 const get = id => document.getElementById(id);
 const ui = Object.fromEntries([
   'viewport', 'cover', 'start', 'coverJournal', 'hud', 'chapterNumber', 'chapterTitle',
@@ -155,7 +157,7 @@ function run() {
     ui.objective.textContent = '';
     ui.prompt.textContent = '';
     level = chapter.create({
-      scene, camera, state,
+      scene, camera, state, rotationStep,
       register(object, options) {
         const entry = {object, ...options};
         entries.push(entry);
@@ -327,7 +329,7 @@ function run() {
     if (event.repeat) return;
     if (event.code === 'KeyE') interact();
     if (held && (event.code === 'KeyQ' || event.code === 'KeyR')) {
-      carryRotation += (event.code === 'KeyQ' ? -1 : 1) * Math.PI / 12;
+      carryRotation += (event.code === 'KeyQ' ? -1 : 1) * rotationStep;
     }
   });
   document.addEventListener('keyup', event => keys.delete(event.code));

@@ -360,14 +360,14 @@ function markers(scene, p) {
   return {slot, audience, print, wings};
 }
 
-function panelEchoes(board) {
+function panelEchoes(board, yaw = board.rotation.y) {
   // The two outer wooden facets scatter the clap into separate reflections.
   return [0, 2].map(index => {
     const [ax, az] = PANEL_EDGES[index];
     const [bx, bz] = PANEL_EDGES[index + 1];
     const panel = new THREE.Vector3((ax + bx) / 2, 0, (az + bz) / 2);
-    panel.applyAxisAngle(UP, board.rotation.y).add(board.position);
-    const normal = new THREE.Vector3(az - bz, 0, bx - ax).normalize().applyAxisAngle(UP, board.rotation.y);
+    panel.applyAxisAngle(UP, yaw).add(board.position);
+    const normal = new THREE.Vector3(az - bz, 0, bx - ax).normalize().applyAxisAngle(UP, yaw);
     const incoming = panel.clone().sub(AUDIENCE);
     const distance = incoming.length();
     incoming.normalize();
@@ -394,6 +394,22 @@ function panelEchoes(board) {
     const end = panel.clone().addScaledVector(direction, nearest);
     return {panel, end, hit, strength, distance: distance + nearest};
   });
+}
+
+function reachesBothSeats(echoes) {
+  return new Set(echoes.filter(trace => trace.hit >= 0).map(trace => trace.hit)).size === WINGS.length;
+}
+
+function adjustmentHint(board, rotationStep) {
+  const yaw = board.rotation.y;
+  for (let offset = rotationStep; offset <= Math.PI + 1e-6; offset += rotationStep) {
+    for (const [key, sign] of [['Q', -1], ['R', 1]]) {
+      if (reachesBothSeats(panelEchoes(board, yaw + sign * offset))) {
+        return `拿起反声板，按 ${key} 朝这个方向转，再放下拍手`;
+      }
+    }
+  }
+  return '这里光转板不够 · 先把反声板搬到舞台前的弧形石槽';
 }
 
 function makeEffects(scene) {
@@ -490,6 +506,7 @@ export function createVanity(ctx) {
   const props = markers(scene, p);
   const effects = makeEffects(scene);
   let show;
+  let hint;
   let time = 0;
   const movement = {yaw: 0, bowAt: -10, puzzledAt: -10, noticeAt: -10};
 
@@ -502,6 +519,7 @@ export function createVanity(ctx) {
 
   function describe() {
     if (show) return show.final ? '留意他最后看向哪里' : '看他朝哪儿行礼';
+    if (hint) return hint;
     if (state.complete) return '演出已写入手记 · 可以重访舞台';
     return state.tried
       ? '试着搬动或旋转反声板，再回拍手处比较回声'
@@ -537,7 +555,7 @@ export function createVanity(ctx) {
       trace.at = 1.02 + i * .87 + .025 * trace.distance;
       trace.played = false;
     }
-    const solved = new Set(echoes.filter(trace => trace.hit >= 0).map(trace => trace.hit)).size === 2;
+    const solved = reachesBothSeats(echoes);
     show = {elapsed: 0, echoes, solved, final: false};
     face(AUDIENCE);
     movement.bowAt = time + .10;
@@ -580,6 +598,8 @@ export function createVanity(ctx) {
       entry.object.position.set(point.x, 0, point.z);
       entry.object.rotation.y = pose.rotation;
       state.boardPose = [point.x, point.z, pose.rotation];
+      hint = undefined;
+      ctx.objective(describe());
       ctx.sound('wood');
       ctx.message('木板放稳了。回拍手处听听这一回。');
       return true;
@@ -626,6 +646,7 @@ export function createVanity(ctx) {
           : '爱虚荣者追着回声转过头，又愣住了。「掌声怎么跑偏了？那里连个空位都没有。」');
         for (const glow of props.wings) glow.visible = false;
         show = undefined;
+        hint = adjustmentHint(board, ctx.rotationStep);
         ctx.objective(describe());
         return;
       }
