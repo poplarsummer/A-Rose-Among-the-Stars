@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {createB612} from './chapters/b612.js';
 import {createKing} from './chapters/king.js';
 import {createVanity} from './chapters/vanity.js';
+import {createDrunkard} from './chapters/drunkard.js';
 import {createLamp} from './chapters/lamp.js';
 import {createCover} from './cover.js';
 import {isUnlocked, readProgress, writeProgress} from './progress.js';
@@ -31,7 +32,8 @@ function run() {
     {id: 'b612', name: 'B 612 的傍晚', location: 'B 612', create: createB612},
     {id: 'king', name: '325 号星球的国王', location: '小行星 325', requires: 'b612', create: createKing},
     {id: 'vanity', name: '326 号星球的爱虚荣者', location: '小行星 326', requires: 'king', create: createVanity},
-    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'vanity', create: createLamp}
+    {id: 'drunkard', name: '327 号星球的酒鬼', location: '小行星 327', requires: 'vanity', create: createDrunkard},
+    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'drunkard', create: createLamp}
   ];
   const progress = readProgress(chapters);
   const audio = createSound();
@@ -54,7 +56,7 @@ function run() {
   const ray = new THREE.Raycaster();
   ray.far = 3.15;
   const center = new THREE.Vector2(0, 0);
-  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const placementPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const walk = new THREE.Vector3();
   const clock = new THREE.Clock();
 
@@ -373,10 +375,12 @@ function run() {
       return;
     }
 
-    const position = ray.ray.intersectPlane(floor, new THREE.Vector3());
+    const placementY = held.placementY ?? 0;
+    placementPlane.constant = -placementY;
+    const position = ray.ray.intersectPlane(placementPlane, new THREE.Vector3());
     const reach = position && ray.ray.origin.distanceTo(position);
     if (!position || reach > ray.far) {
-      message('低头对准附近的地面或安放点。');
+      message(placementY === 0 ? '低头对准附近的地面或安放点。' : '请把准星对准附近的安放位置。');
       return;
     }
     const pose = {position, rotation: carryRotation, target};
@@ -444,7 +448,7 @@ function run() {
           const next = chapters.find(chapter => !progress.chapters[chapter.id]?.complete);
           ui.endingNote.textContent = next
             ? `手记里还有一页等着你。翻开「${next.name}」，继续走这段路。`
-            : '四页手记都写好了。你随时可以回来，再走一次这段路。';
+            : '五页手记都写好了。你随时可以回来，再走一次这段路。';
           pauseFor(ui.ending);
         } else showJournal();
       }
