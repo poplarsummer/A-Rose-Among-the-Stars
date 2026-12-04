@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141521">
+  <meta name="description" content="一趟从 B 612 出发的第一人称叙事解谜旅行。">
+  <title>A Rose Among the Stars</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <main id="viewport" aria-label="三维游戏画面"></main>
+  <div class="grain" aria-hidden="true"></div>
+
+  <section id="cover" class="cover" aria-labelledby="title">
+    <header class="masthead"><span class="star-mark">✧</span> 星间旅行手记</header>
+    <div class="cover-copy">
+      <p class="edition"><span></span> 两幕试玩 · v0.1</p>
+      <h1 id="title">A Rose<br><i>Among the Stars</i></h1>
+      <p class="cover-description">一朵玫瑰，一把椅子，还有一盏等人点亮的灯。</p>
+      <div class="cover-actions">
+        <button class="primary" id="start">开始旅行</button>
+        <button class="quiet" id="coverJournal">翻开手记</button>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <span>改编自安托万·德·圣埃克苏佩里《小王子》</span>
+      <span>键盘与鼠标 · 中文</span>
+    </div>
+  </section>
+
+  <section id="hud" hidden aria-label="游戏提示">
+    <header class="chapter">
+      <p id="chapterNumber"></p>
+      <h2 id="chapterTitle"></h2>
+      <p id="objective" role="status"></p>
+    </header>
+    <nav class="hud-nav" aria-label="游戏菜单">
+      <button id="mute" aria-pressed="false">声音</button>
+      <button id="openJournal"><kbd>J</kbd> 手记</button>
+    </nav>
+    <div id="reticle" aria-hidden="true"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="message" id="message" aria-live="polite"></div>
+    <footer class="controls">
+      <span><kbd>W A S D</kbd> 移动</span>
+      <span id="lookControl">鼠标 环顾</span>
+      <span><kbd>E</kbd> 查看 / 拾放</span>
+      <span><kbd>Q</kbd> <kbd>R</kbd> 旋转</span>
+      <span><kbd>J</kbd> 手记</span>
+    </footer>
+    <button id="resumeCanvas" hidden>点击画面继续</button>
+  </section>
+
+  <dialog id="journal" aria-labelledby="journalTitle">
+    <div class="paper-head"><span>✧　星间旅行手记</span><button id="closeJournal" aria-label="合上手记">×</button></div>
+    <h2 id="journalTitle">旅途所记</h2>
+    <p id="journalNote">从 B 612 出发，沿着手记回到走过的星球。</p>
+    <div id="entries"></div>
+    <div class="paper-foot"><button id="journalResume" class="primary">合上手记</button></div>
+  </dialog>
+
+  <dialog id="ending" aria-labelledby="endingTitle">
+    <div class="paper-head"><span>✧　星间旅行手记</span></div>
+    <h2 id="endingTitle">今晚，有人可以休息了。</h2>
+    <p>一朵玫瑰有了安静的夜，一盏路灯学会了自己等候天明。</p>
+    <p>两幕试玩完成。你随时可以翻回手记，重访这两颗星球。</p>
+    <div class="paper-foot"><button id="endJournal" class="primary">翻开手记</button><button id="endStay">留在星球</button></div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
