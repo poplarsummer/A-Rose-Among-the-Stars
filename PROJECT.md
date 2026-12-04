@@ -33,7 +33,9 @@
 
 浏览器自动化使用桌面 Chromium 的拖动环顾模式，资源按 GitHub Pages 式仓库子路径加载。另用磁盘文件直接打开单文件试玩，验证渲染、开场进入和刷新恢复。实体鼠标锁定手感与线上部署留待真实浏览器会话复核。
 
-已配置 GitHub Pages Actions。当前工作区没有 Git 远端，目标仓库与设置发布源的权限待提供。部署后用线上地址再复核主要流程。
+v0.1 已发布到 GitHub Pages。源码仓库使用 main 分支，Pages 发布源为 GitHub Actions。首次公开版来自提交 26a337c。 [在线试玩](https://poplarsummer.github.io/A-Rose-Among-the-Stars/) · [首次部署记录](https://github.com/poplarsummer/A-Rose-Among-the-Stars/actions/runs/47334367708)
+
+2026-12-04 在实际 Pages 地址复跑两幕。挡风板错放与修正、329 拨错与修正、结语、刷新和手记回访均通过。线上和离线试玩各用各的浏览器存档。
 
 ## 下一轮只回答一个问题
 
