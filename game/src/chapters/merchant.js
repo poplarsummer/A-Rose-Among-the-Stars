@@ -460,38 +460,17 @@ function projectedPoint(chart, [x, z], target) {
     chart.position.z - x * sine + z * cosine);
 }
 
-function makePairs(scene) {
-  return SHARED.map((_, i) => {
-    const material = new THREE.MeshBasicMaterial({color: '#ffbc8b', transparent: true,
-      opacity: .59, depthWrite: false, toneMapped: false});
-    const line = box(scene, material, 1, .0015, .010, 0, 0, 0, false);
-    return {
-      label: i === 3 ? '靠里的亮星' : '三角星组',
-      blue: new THREE.Vector3(),
-      gold: new THREE.Vector3(),
-      line,
-      ring: flatRing(scene, '#fff4b3', .060, .009, 0, 0, 0),
-      distance: 0
-    };
+function compare(blue, gold, rings, held) {
+  const bluePoint = new THREE.Vector3();
+  const goldPoint = new THREE.Vector3();
+  const aligned = !held && SHARED.every((point, index) => {
+    projectedPoint(blue, point, bluePoint);
+    projectedPoint(gold, point, goldPoint);
+    rings[index].position.copy(bluePoint).lerp(goldPoint, .5);
+    return bluePoint.distanceTo(goldPoint) <= PAIR_REACH;
   });
-}
-
-function compare(blue, gold, pairs, held) {
-  const centerDistance = Math.hypot(blue.position.x - gold.position.x, blue.position.z - gold.position.z);
-  for (const [i, pair] of pairs.entries()) {
-    projectedPoint(blue, SHARED[i], pair.blue);
-    projectedPoint(gold, SHARED[i], pair.gold);
-    const dx = pair.gold.x - pair.blue.x;
-    const dz = pair.gold.z - pair.blue.z;
-    pair.distance = Math.hypot(dx, dz);
-    pair.line.visible = !held && centerDistance < 1.22 && pair.distance > PAIR_REACH;
-    pair.line.position.copy(pair.blue).lerp(pair.gold, .5);
-    pair.line.rotation.y = Math.atan2(-dz, dx);
-    pair.line.scale.x = pair.distance;
-    pair.ring.visible = !held && pair.distance <= PAIR_REACH;
-    pair.ring.position.copy(pair.line.position);
-  }
-  return !held && pairs.every(pair => pair.distance <= PAIR_REACH);
+  for (const ring of rings) ring.visible = aligned;
+  return aligned;
 }
 
 export function createMerchant(ctx) {
@@ -513,8 +492,8 @@ export function createMerchant(ctx) {
   const blue = makeChart(scene, m, false, state.bluePose);
   const gold = makeChart(scene, m, true, state.goldPose);
   const {ledger, draw} = makeLedger(scene, m);
-  const pairs = makePairs(scene);
-  let aligned = compare(blue, gold, pairs, false);
+  const rings = SHARED.map(() => flatRing(scene, '#fff4b3', .060, .009, 0, 0, 0));
+  let aligned = compare(blue, gold, rings, false);
   let wasHolding = false;
   let closeTime = state.ledgerCorrected && !state.complete ? 0 : null;
   draw(Boolean(state.ledgerCorrected || state.complete));
@@ -522,17 +501,8 @@ export function createMerchant(ctx) {
   function instructions() {
     if (state.complete) return '更正后的账目已经写进手记';
     if (state.ledgerCorrected) return '听小王子和商人说完';
-    if (aligned) return '重合的星点只数一次 · 去更正账本';
-    if (!state.lastChart) return '把金色星图叠到蓝色星图上，找两张图都有的星';
-    const active = state.lastChart === 'blue' ? blue : gold;
-    const other = active === blue ? gold : blue;
-    const title = active === blue ? '蓝色星图' : '金色星图';
-    const farthest = pairs.reduce((furthest, pair) => pair.distance > furthest.distance ? pair : furthest);
-    const distance = Math.hypot(blue.position.x - gold.position.x, blue.position.z - gold.position.z);
-    if (distance > .08) return `${farthest.label}有两点还没重合 · 挪动${title}，靠近另一张图`;
-    const angle = other.rotation.y - active.rotation.y;
-    const direction = Math.atan2(Math.sin(angle), Math.cos(angle)) < 0 ? 'Q' : 'R';
-    return `${farthest.label}有两点还没重合 · 拿起${title}按 ${direction} 转`;
+    if (aligned) return '两张星图对上了 · 更正账本';
+    return '核对桌上的两张星图和账本';
   }
 
   function chartOptions(color, other) {
@@ -540,6 +510,7 @@ export function createMerchant(ctx) {
     return {
       label: title,
       pickup: true,
+      inspectCarry: true,
       placementY: TABLE_Y,
       place(entry, pose) {
         const near = Math.hypot(pose.position.x - other.position.x, pose.position.z - other.position.z) < .155;
@@ -551,14 +522,11 @@ export function createMerchant(ctx) {
         entry.object.position.copy(position);
         entry.object.rotation.y = pose.rotation;
         state[`${color}Pose`] = [position.x, position.z, pose.rotation];
-        state.lastChart = color;
-        aligned = compare(blue, gold, pairs, false);
+        aligned = compare(blue, gold, rings, false);
         ctx.objective(instructions());
         if (!state.ledgerCorrected && !state.complete) {
           ctx.sound(aligned ? 'chime' : 'glass');
-          ctx.message(aligned
-            ? `四对星点重合了。每对都是同一颗星，账本里该少记 ${SHARED.length} 次。`
-            : '金环和蓝点标着同一颗星。两边牵着线的光点还没对上。');
+          if (aligned) ctx.message('星点重合了。');
         }
         return true;
       }
@@ -581,7 +549,7 @@ export function createMerchant(ctx) {
       if (state.ledgerCorrected || state.complete) {
         ctx.message(`账本写着 ${UNIQUE_COUNT} 颗。小王子想起自己的花和火山：「那些星星从你这里得到了什么？」`);
       } else if (!aligned) {
-        ctx.message('两张图的星空有一部分重叠。先把金环和蓝点对到一起，再决定该数几次。');
+        ctx.message('账本的两栏分别记着东天和西天。两个星区挨得很近。');
       } else {
         state.ledgerCorrected = true;
         closeTime = 0;
@@ -608,11 +576,11 @@ export function createMerchant(ctx) {
     update(dt, elapsed) {
       const held = ctx.held() === blueEntry || ctx.held() === goldEntry;
       if (held !== wasHolding) {
-        compare(blue, gold, pairs, held);
+        compare(blue, gold, rings, held);
         wasHolding = held;
       }
-      for (const pair of pairs) {
-        pair.ring.material.opacity = .62 + .23 * Math.sin(elapsed * 3.2);
+      for (const ring of rings) {
+        ring.material.opacity = .62 + .23 * Math.sin(elapsed * 3.2);
       }
       figure.head.rotation.x = .12 + .056 * Math.sin(elapsed * 2.32);
       figure.head.rotation.y = .12 * Math.sin(elapsed * 1.21);

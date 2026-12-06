@@ -14,7 +14,6 @@ const PRINT_POINTS = [
   [.04, 1.13], [.69, 1.10], [1.06, .76],
   [.95, .29], [.42, .13], [-.02, .43]
 ];
-const PRINT_NAMES = ['起点', '右下方的杯印', '最右侧的杯印', '靠里的杯印', '后方的杯印', '回到起点前的杯印'];
 const BODY_PARTS = [
   {size: [.54, .37, .19], y: .185},
   {size: [.28, .06, .164], y: .40},
@@ -369,10 +368,7 @@ function makePrints(scene) {
     return {color, bullets};
   });
 
-  const shadowTint = new THREE.MeshBasicMaterial({color: '#ff8875', transparent: true, opacity: .8});
-  const pinpoint = surfaceRing(scene, shadowTint, .146, .009, 0, TABLE_HEIGHT + .018, 0);
-  pinpoint.visible = false;
-  return {marks, connections, pinpoint};
+  return {marks, connections};
 }
 
 function blockFromSun(position, yaw) {
@@ -392,17 +388,8 @@ function validSavePose(state) {
   return Array.isArray(state.bottlePose) && state.bottlePose.length === 3 && state.bottlePose.every(Number.isFinite);
 }
 
-function placementHint(position, yaw, step) {
-  for (let turns = 1; turns <= 12; turns++) {
-    const offset = turns * step;
-    if (!blockFromSun(position, yaw - offset).some(Boolean)) return '拿起空瓶按 Q 转，再放回原处';
-    if (!blockFromSun(position, yaw + offset).some(Boolean)) return '拿起空瓶按 R 转，再放回原处';
-  }
-  return '把空瓶移到桌上的浅色晾瓶托';
-}
-
 export function createDrunkard(ctx) {
-  const {scene, state, rotationStep = Math.PI / 12} = ctx;
+  const {scene, state} = ctx;
   const colors = {
     rock: paint('#786b7d'), lilac: paint('#9e8296'), stalk: paint('#655b78'),
     wheat: paint('#dcc19d'), cork: paint('#bd8e73'), tray: paint('#d9cca9'),
@@ -433,17 +420,11 @@ export function createDrunkard(ctx) {
   let cover = blockFromSun(empty.position, empty.rotation.y);
   let sight = state.seenLoop ? PRINT_POINTS.length + 1 : 0;
   let revealTime = cover.some(Boolean) || state.seenLoop ? null : 0;
-  let pinpoint = hasSavedPose && !state.seenLoop ? cover.findIndex(Boolean) : -1;
-  let hint = pinpoint < 0 ? '' : placementHint(empty.position, empty.rotation.y, rotationStep);
-  let objective = state.complete
-    ? '杯印的故事已经写进手记'
-    : state.seenLoop
-      ? '把空瓶放回软木瓶垫'
-      : hint || (revealTime === null ? '挪开左边的空瓶，查看桌上的杯印' : '看桌上的杯印如何绕回起点');
 
-  function sayGoal(text) {
-    objective = text;
-    ctx.objective(objective);
+  function describe() {
+    if (state.complete) return '杯印的故事已经写进手记';
+    if (state.seenLoop) return '把空瓶放回原处';
+    return revealTime === null ? '找出被瓶影挡住的杯印' : '沿着露出的杯印看下去';
   }
 
   const homeEntry = ctx.register(placements.home, {
@@ -471,50 +452,36 @@ export function createDrunkard(ctx) {
       const point = home ? HOME : tray ? TRAY : pose.position;
       if (Math.abs(point.x) > TABLE_HALF_WIDTH - .31 || point.z > TABLE_FRONT - .31
         || point.z < TABLE_BACK + .31 || point.x < -.93) {
-        ctx.message('瓶子会滑下去。把它放在桌面平坦的地方。');
+        ctx.message('瓶子在这里放不稳。');
         return false;
       }
       if (!home && !tray && PRINT_POINTS.some(([x, z]) => Math.hypot(x - point.x, z - point.z) < .32)) {
-        ctx.message('这里有一道杯印。再往旁边挪一点。');
+        ctx.message('瓶底会盖住这里的杯印。');
         return false;
       }
       entry.object.position.set(point.x, TABLE_HEIGHT, point.z);
       entry.object.rotation.y = pose.rotation;
       state.bottlePose = [point.x, point.z, pose.rotation];
       cover = blockFromSun(entry.object.position, pose.rotation);
-      pinpoint = -1;
-      hint = '';
       ctx.sound('glass');
 
       if (state.seenLoop) {
         if (home && !state.complete) {
-          sayGoal('空瓶放回去了 · 可以翻开手记');
           ctx.message('他把手收回膝上。小王子轻轻放好空瓶，陪他坐了一小会儿。');
           ctx.complete();
-        } else if (!state.complete) {
-          sayGoal('把空瓶放回软木瓶垫');
-          ctx.message('桌面左边那块软木垫是空瓶原来的位置。');
+          ctx.objective(describe());
         }
         return true;
       }
 
-      pinpoint = cover.findIndex(Boolean);
-      if (pinpoint === -1) {
-        revealTime = 0;
-        sight = 0;
-        sayGoal('看桌上的杯印如何绕回起点');
-        ctx.message('瓶影挪开了。沿着杯印之间的短划，看看它们通向哪里。');
-      } else {
-        revealTime = null;
-        hint = placementHint(entry.object.position, pose.rotation, rotationStep);
-        sayGoal(hint);
-        ctx.message(`${PRINT_NAMES[pinpoint]}还在瓶影里。留意桌面上标红的位置。`);
-      }
+      sight = 0;
+      revealTime = cover.some(Boolean) ? null : 0;
+      ctx.objective(describe());
       return true;
     }
   });
 
-  function animatePrints(elapsed, held) {
+  function animatePrints(held) {
     const count = marks.marks.length;
     marks.marks.forEach(({tint}, i) => {
       tint.color.setHex(!held && cover[i] && !state.seenLoop ? PRINT_COLORS.shadow
@@ -526,25 +493,19 @@ export function createDrunkard(ctx) {
     });
     const last = marks.connections[count - 1];
     if (sight > count) last.color.color.setHex(0xfff4c6);
-    marks.pinpoint.visible = pinpoint >= 0 && !held && !state.seenLoop;
-    if (marks.pinpoint.visible) {
-      const [x, z] = PRINT_POINTS[pinpoint];
-      marks.pinpoint.position.set(x, TABLE_HEIGHT + .020, z);
-      marks.pinpoint.material.opacity = .59 + .27 * Math.sin(elapsed * 5.1);
-    }
   }
 
   function finishReveal() {
     revealTime = null;
     state.seenLoop = true;
     ctx.save();
-    sayGoal('把空瓶放回软木瓶垫');
+    ctx.objective(describe());
     ctx.message('亮痕绕回了起点。他低头说：「我本来只想忘掉上一次。」这回他的手没去拿瓶。');
     ctx.sound('chime');
   }
 
-  ctx.objective(objective);
-  animatePrints(0, false);
+  ctx.objective(describe());
+  animatePrints(false);
   return {
     spawn: new THREE.Vector3(0, 0, 3.60),
     yaw: 0,
@@ -558,12 +519,10 @@ export function createDrunkard(ctx) {
     },
     update(dt, elapsed) {
       const held = ctx.held() === bottleEntry;
-      if (held && !state.seenLoop) {
-        if (revealTime !== null) {
-          revealTime = null;
-          sight = 0;
-        }
-        if (!hint && objective !== '放稳空瓶，再看杯印和瓶影') sayGoal('放稳空瓶，再看杯印和瓶影');
+      if (held && revealTime !== null) {
+        revealTime = null;
+        sight = 0;
+        ctx.objective(describe());
       }
       if (revealTime !== null && !held) {
         revealTime += dt;
@@ -575,7 +534,7 @@ export function createDrunkard(ctx) {
       figure.face.rotation.x = .14 + .27 * settle + Math.sin(elapsed * 1.17) * .032;
       figure.face.rotation.y = .07 + settle * .17 + Math.sin(elapsed * .82) * .086;
       figure.arms[1].rotation.x = -.18 + .47 * settle + Math.sin(elapsed * 1.43) * .039 * (1 - settle);
-      animatePrints(elapsed, held);
+      animatePrints(held);
     }
   };
 }

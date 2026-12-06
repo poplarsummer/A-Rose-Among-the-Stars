@@ -54,6 +54,10 @@ function run() {
   const coverArt = createCover(coverScene);
   const camera = new THREE.PerspectiveCamera(60, 1, .05, 160);
   camera.rotation.order = 'YXZ';
+  const carryScene = new THREE.Scene();
+  const carryView = new THREE.Group();
+  carryView.matrixAutoUpdate = false;
+  carryScene.add(carryView, new THREE.HemisphereLight(0xffedda, 0xc3b4d5, 2.2));
   const keys = new Set();
   const ray = new THREE.Raycaster();
   ray.far = 3.15;
@@ -112,7 +116,7 @@ function run() {
   function release() {
     if (!held) return;
     held.object.visible = true;
-    camera.remove(carryModel);
+    carryModel.removeFromParent();
     held = null;
     carryModel = undefined;
   }
@@ -361,11 +365,17 @@ function run() {
     held = entry;
     carryRotation = entry.object.rotation.y;
     carryModel = entry.object.clone(true);
-    carryModel.position.set(.44, -.45, -1.24);
-    carryModel.scale.multiplyScalar(.37);
+    if (entry.inspectCarry) {
+      carryModel.position.set(.28, -.13, -.93);
+      carryModel.scale.multiplyScalar(.33);
+      carryView.add(carryModel);
+    } else {
+      carryModel.position.set(.44, -.45, -1.24);
+      carryModel.scale.multiplyScalar(.37);
+      camera.add(carryModel);
+    }
     carryModel.traverse(child => { child.castShadow = false; });
     entry.object.visible = false;
-    camera.add(carryModel);
     audio.sound('wood');
   }
 
@@ -418,12 +428,18 @@ function run() {
 
   const inverseCamera = new THREE.Quaternion();
   const carryHeading = new THREE.Quaternion();
+  const inspectionTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 3);
   function updatePrompt() {
     const target = targetAtCenter();
     if (held) {
-      inverseCamera.copy(camera.quaternion).invert();
-      carryHeading.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, carryRotation);
-      carryModel.quaternion.copy(inverseCamera).multiply(carryHeading);
+      if (held.inspectCarry) {
+        carryHeading.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, carryRotation - yaw);
+        carryModel.quaternion.copy(inspectionTilt).multiply(carryHeading);
+      } else {
+        inverseCamera.copy(camera.quaternion).invert();
+        carryHeading.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, carryRotation);
+        carryModel.quaternion.copy(inverseCamera).multiply(carryHeading);
+      }
     }
     const label = target && targetLabel(target);
     const text = held
@@ -456,5 +472,13 @@ function run() {
       }
     }
     renderer.render(scene, camera);
+    if (held?.inspectCarry) {
+      carryView.matrix.copy(camera.matrixWorld);
+      carryView.matrixWorldNeedsUpdate = true;
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(carryScene, camera);
+      renderer.autoClear = true;
+    }
   });
 }
