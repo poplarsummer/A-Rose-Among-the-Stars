@@ -210,11 +210,12 @@ function makeWell(scene, colors) {
   }
   const beam = cylinder(root, colors.wood, .078, .095, 1.88, 0, 1.49, 0, 8);
   beam.rotation.z = Math.PI / 2;
+  box(root, colors.wood, [.15, .12, .46], .06, 1.50, .18);
   const crank = group(root, .966, 1.49, 0);
   box(crank, colors.stoneDark, [.072, .289, .063], 0, -.121, 0);
   cylinder(crank, colors.wood, .057, .067, .257, .082, -.267, .01, 7).rotation.z = Math.PI / 2;
-  const rope = cylinder(root, colors.rope, .023, .025, 1, .06, 1.07, 0, 5);
-  const bucket = group(root, .06, BUCKET_BOTTOM, 0);
+  const rope = cylinder(root, colors.rope, .023, .025, 1, .06, 1.07, .36, 5);
+  const bucket = group(root, .06, BUCKET_BOTTOM, .36);
   for (let i = 0; i < 11; i++) {
     const angle = i * 2 * Math.PI / 11;
     box(bucket, i % 3 ? colors.wood : colors.cap, [.074, .213, .024],
@@ -222,8 +223,8 @@ function makeWell(scene, colors) {
   }
   const rim = mesh(bucket, new THREE.TorusGeometry(.143, .018, 4, 11), colors.stoneDark, 0, .212, 0);
   rim.rotation.x = Math.PI / 2;
-  const water = disk(bucket, colors.water, .125, 0, .164, 0);
-  disk(bucket, colors.waterLight, .044, .036, .168, -.03);
+  const water = disk(bucket, colors.water, .125, 0, .186, 0);
+  disk(bucket, colors.waterLight, .044, .036, .190, -.03);
   const bail = mesh(bucket, new THREE.TorusGeometry(.132, .012, 4, 12, Math.PI), colors.stoneDark, 0, .217, 0);
   bail.castShadow = false;
   return {bucket, rope, crank, water};
@@ -303,7 +304,7 @@ export function createEarthDesert(ctx, journey) {
     label: '看那条金蛇',
     canTarget: inPhase('arrival'),
     use() {
-      ctx.message('金蛇抬起头。「这里是地球。要找人，可以先穿过那道有回声的石脊。」');
+      ctx.message('金蛇抬起头。「这里是地球。要找人，可以先穿过石脊。等你想家了，再回来看看这片沙地。」');
       ctx.sound('wind');
       journey.advance('echo');
     },
@@ -416,7 +417,7 @@ export function createEarthDesert(ctx, journey) {
       snakeHead.rotation.y = .18 * Math.sin(time * .93);
       pilot.head.rotation.x = .10 + .036 * Math.sin(time * 1.52);
       const returning = journey.phase() === 'farewell' || journey.phase() === 'finished';
-      pilot.root.position.set(returning ? -25.08 : PILOT[0], 0, returning ? -17.53 : PILOT[1]);
+      pilot.root.position.set(returning ? -24.25 : PILOT[0], 0, returning ? -16.0 : PILOT[1]);
       pilot.root.rotation.y = returning ? 1.55 : .88;
       well.water.material.emissiveIntensity = .20 + .045 * Math.sin(time * 1.48);
       updateEcho(dt);

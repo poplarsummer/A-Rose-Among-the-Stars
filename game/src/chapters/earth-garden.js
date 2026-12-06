@@ -288,7 +288,7 @@ export function createEarthGarden(ctx, journey) {
       } else if (journey.phase() === 'fox' && !state.foxMet) {
         state.foxMet = true;
         ctx.save();
-        ctx.message('「你先坐远一些吧。从那块颜色浅的石头开始。」狐狸把耳朵朝向麦田，「等影子走过去，我们再坐近一点。」');
+        ctx.message('「你愿意让我熟悉你的脚步吗？先坐远一些，从那块浅色石头开始。」狐狸把耳朵朝向麦田，「等影子走过去，我们再坐近一点。」');
       } else if (journey.phase() === 'fox') {
         ctx.message('狐狸没有催你。麦穗擦着麦穗，响了一阵又停了。');
       } else {
@@ -302,7 +302,13 @@ export function createEarthGarden(ctx, journey) {
       label: '坐一会儿',
       canTarget: () => journey.phase() === 'fox' && state.foxMet === true && meetings() === index && sitting === null,
       use() {
-        sitting = {index, time: 0, x: camera.position.x, z: camera.position.z};
+        const {x, z} = camera.position;
+        const point = SEATS[index];
+        if (Math.abs(x - point.x) > .77 || Math.hypot(x - point.x, z - point.z) > 1.65) {
+          ctx.message('狐狸望着你，像是在等你走到石边。');
+          return;
+        }
+        sitting = {index, time: 0, x, z};
         ctx.message('小王子安静地坐在石头边。');
       }
     });
