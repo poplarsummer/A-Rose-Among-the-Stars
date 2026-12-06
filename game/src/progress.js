@@ -9,11 +9,15 @@ export function isUnlocked(chapter, progress) {
     || (chapter.id === 'lamp' && progress.legacyLampUnlocked);
 }
 
-export function readProgress(route) {
-  const empty = {
-    version, current: route[0].id, chapters: {}, muted: false, legacyLampUnlocked: false,
+export function createProgress(route, muted = false) {
+  return {
+    version, current: route[0].id, chapters: {}, muted, legacyLampUnlocked: false,
     journal: readJournal()
   };
+}
+
+export function readProgress(route) {
+  const empty = createProgress(route);
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (!saved || typeof saved.chapters !== 'object' || !saved.chapters) return empty;

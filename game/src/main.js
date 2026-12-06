@@ -8,7 +8,7 @@ import {createLamp} from './chapters/lamp.js';
 import {createGeographer} from './chapters/geographer.js';
 import {createEarth} from './chapters/earth.js';
 import {createCover} from './cover.js';
-import {isUnlocked, readProgress, writeProgress} from './progress.js';
+import {createProgress, isUnlocked, readProgress, writeProgress} from './progress.js';
 import {chapterCatalog, earthPhases} from './journal-catalog.js';
 import {createJournal} from './journal.js';
 import {createSound} from './sound.js';
@@ -23,7 +23,7 @@ const ui = Object.fromEntries([
   'viewport', 'cover', 'start', 'coverJournal', 'coverRecap', 'hud', 'chapterNumber', 'chapterTitle',
   'objective', 'mute', 'openJournal', 'reticle', 'prompt', 'message', 'resumeCanvas', 'lookControl',
   'journal', 'journalBook', 'recap', 'recapPanel', 'openRecap', 'reader', 'readerPanel', 'ending',
-  'endingNote', 'endJournal', 'endStay'
+  'endingNote', 'endJournal', 'endStay', 'restart', 'restartError', 'cancelRestart', 'confirmRestart'
 ].map(id => [id, get(id)]));
 
 try {
@@ -33,6 +33,7 @@ try {
   ui.start.disabled = true;
   ui.coverJournal.disabled = true;
   ui.coverRecap.disabled = true;
+  document.querySelector('#cover [data-restart]').disabled = true;
   document.querySelector('.cover-description').textContent = '三维画面未能启动。请用启用了 WebGL 的桌面浏览器打开。';
 }
 
@@ -42,9 +43,9 @@ function run() {
     merchant: createMerchant, lamp: createLamp, geographer: createGeographer, earth: createEarth
   };
   const chapters = chapterCatalog.map(chapter => ({...chapter, create: factories[chapter.id]}));
-  const progress = readProgress(chapters);
-  const journal = createJournal(progress);
-  const dialogs = [ui.journal, ui.recap, ui.reader, ui.ending];
+  let progress = readProgress(chapters);
+  let journal = createJournal(progress);
+  const dialogs = [ui.journal, ui.recap, ui.reader, ui.ending, ui.restart];
   const audio = createSound();
   audio.mute(progress.muted);
 
@@ -270,7 +271,7 @@ function run() {
     return dialogs.some(dialog => dialog.open);
   }
 
-  function pauseFor(dialog) {
+  function pauseFor(dialog, {keepOpen = false} = {}) {
     if (dialog.open) return;
     keys.clear();
     dragging = false;
@@ -278,8 +279,10 @@ function run() {
     legacyLookPending = false;
     if (document.pointerLockElement) document.exitPointerLock();
     audio.breeze(0);
-    for (const other of dialogs) {
-      if (other.open) other.close();
+    if (!keepOpen) {
+      for (const other of dialogs) {
+        if (other.open) other.close();
+      }
     }
     dialog.showModal();
     syncPointer();
@@ -308,6 +311,26 @@ function run() {
     keys.clear();
     dragging = false;
     requestLook();
+  }
+
+  function showRestart() {
+    ui.restartError.textContent = '';
+    pauseFor(ui.restart, {keepOpen: true});
+  }
+
+  function restartJourney() {
+    const fresh = createProgress(chapters, progress.muted);
+    if (!writeProgress(fresh)) {
+      ui.restartError.textContent = '无法写入新存档。你可以重试，或者取消并继续当前旅程。';
+      return;
+    }
+    progress = fresh;
+    journal = createJournal(progress);
+    book.resetSelection();
+    for (const dialog of dialogs) {
+      if (dialog.open) dialog.close();
+    }
+    enter(chapters[0]);
   }
 
   function requestLook() {
@@ -360,6 +383,13 @@ function run() {
   ui.coverRecap.onclick = showRecap;
   ui.openJournal.onclick = showJournal;
   ui.openRecap.onclick = showRecap;
+  for (const button of document.querySelectorAll('[data-restart]')) button.onclick = showRestart;
+  ui.cancelRestart.onclick = () => closePanel(ui.restart);
+  ui.confirmRestart.onclick = restartJourney;
+  ui.restart.oncancel = event => {
+    event.preventDefault();
+    closePanel(ui.restart);
+  };
   for (const panel of [ui.journal, ui.recap, ui.reader]) {
     panel.oncancel = event => {
       event.preventDefault();
@@ -414,6 +444,7 @@ function run() {
   });
 
   document.addEventListener('keydown', event => {
+    if (ui.restart.open) return;
     if ((event.code === 'KeyJ' || event.code === 'KeyL') && !event.repeat
       && !event.altKey && !event.ctrlKey && !event.metaKey && !ui.ending.open) {
       event.preventDefault();

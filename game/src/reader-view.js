@@ -29,7 +29,12 @@ export function createReaderView(root, {onClose, onBack}) {
     <header class="reader-header">
       <button type="button" id="readerBack">返回地图</button>
       <h2 id="readerTitle">原著阅读</h2>
-      <button type="button" id="readerClose" aria-label="合上阅读器">合上</button>
+      <div class="panel-actions">
+        <button type="button" class="restart-link" data-restart title="重新开始" aria-label="重新开始" aria-haspopup="dialog" aria-controls="restart">
+          <span class="reader-restart-icon" aria-hidden="true">↻</span><span class="reader-restart-label">重新开始</span>
+        </button>
+        <button type="button" id="readerClose" aria-label="合上阅读器">合上</button>
+      </div>
     </header>
     <div class="reader-layout">
       <nav class="reader-index" aria-label="原著目录">

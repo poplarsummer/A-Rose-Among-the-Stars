@@ -45,6 +45,7 @@ h1 { font: 400 clamp(3.65rem, 8.2vw, 9rem)/.9 Georgia, serif; letter-spacing: -.
 h1 i { color: #f6cc9b; font-size: .74em; letter-spacing: -.055em; }
 .cover-description { margin: clamp(18px, 4vh, 40px) 0 25px; color: var(--dim); letter-spacing: .05em; line-height: 1.65; }
 .cover-actions, .paper-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.panel-actions { display: flex; align-items: center; gap: 8px; }
 button { background: #231e29a8; border: 1px solid #e4c29666; border-radius: 6px; padding: .65rem 1.05rem; }
 button:hover:not(:disabled) { border-color: currentColor; }
 .primary { background: #f2c994; border-color: #f2c994; color: #342331; font-weight: 700; }
@@ -74,10 +75,19 @@ dialog p { line-height: 1.65; }
 dialog h2 { margin: .7rem 0; font: 700 1.8rem Georgia, "Microsoft YaHei", serif; }
 .paper-head { color: #754d41; display: flex; justify-content: space-between; align-items: center; font-size: .87rem; letter-spacing: .13em; border-bottom: 1px solid #86614760; padding-bottom: 10px; }
 dialog button { background: #fbf1e1; border-color: #a87c665f; }
+.restart-link { white-space: nowrap; }
+#recap .restart-link { background: #352e39; border-color: var(--recap-line); }
+#restart { color-scheme: light; }
+#restart .paper-foot { justify-content: flex-end; }
+#restartError { color: #8a2527; }
+#restartError:empty { display: none; }
 .paper-head button { padding: 0 .55rem; font-size: 1.4rem; }
+@media (max-width: 860px) {
+  .hud-nav { top: auto; bottom: 64px; left: 12px; right: 12px; justify-content: flex-end; flex-wrap: wrap; }
+  .hud-nav button { padding: .5rem .65rem; }
+}
 @media (max-width: 720px) {
   .cover { background: linear-gradient(90deg, #161420de, #1614205c 91%); }
   .cover-foot { flex-direction: column; }
   .chapter { top: 12px; left: 12px; max-width: calc(100vw - 24px); }
-  .hud-nav { top: auto; bottom: 64px; right: 12px; }
 }

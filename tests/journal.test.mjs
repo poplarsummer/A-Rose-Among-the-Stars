@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chapterCatalog} from '../game/src/journal-catalog.js';
 import {createJournal} from '../game/src/journal.js';
-import {isUnlocked, readProgress, writeProgress} from '../game/src/progress.js';
+import {createProgress, isUnlocked, readProgress, writeProgress} from '../game/src/progress.js';
 
 const storage = new Map();
 const storageKey = 'a-rose-among-the-stars-v1';
@@ -43,6 +43,21 @@ test('v0.1–v0.6 saves retain route, local chapter data and previous 329 access
   });
   assert.equal(progress.current, 'earth');
   assert.equal(progress.chapters.earth.foxMeetings, 1);
+});
+
+test('restarting keeps mute and opens a clean journey', () => {
+  const previous = load({current: 'lamp', muted: true, chapters: {b612: {complete: true}}});
+  const lamp = chapterCatalog.find(chapter => chapter.id === 'lamp');
+  assert.equal(isUnlocked(lamp, previous), true);
+
+  const fresh = createProgress(chapterCatalog, previous.muted);
+  assert.equal(writeProgress(fresh), true);
+  const restored = readProgress(chapterCatalog);
+  assert.equal(restored.current, 'b612');
+  assert.equal(restored.muted, true);
+  assert.deepEqual(restored.chapters, {});
+  assert.deepEqual(restored.journal.timeline, []);
+  assert.equal(isUnlocked(lamp, restored), false);
 });
 
 test('records keep sequence and triggering scope, with hints available by stage after reload', () => {

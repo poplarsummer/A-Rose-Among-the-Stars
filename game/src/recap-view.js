@@ -107,7 +107,10 @@ export function createRecapView(root, {onClose}) {
   root.innerHTML = `
     <header class="recap-top">
       <h2 id="recapTitle">旅程回顾</h2>
-      <button type="button" class="recap-close" id="recapClose" aria-label="关闭旅程回顾" autofocus>×</button>
+      <div class="panel-actions">
+        <button type="button" class="restart-link" data-restart aria-haspopup="dialog" aria-controls="restart">重新开始</button>
+        <button type="button" class="recap-close" id="recapClose" aria-label="关闭旅程回顾" autofocus>×</button>
+      </div>
     </header>
     <div class="recap-workspace">
       <section class="recap-progress" data-recap-progress aria-label="当前进度"></section>

@@ -23,7 +23,14 @@
 }
 #reader .reader-header h2 { margin: 0; color: #522b29; font-size: clamp(1.1rem, 3vw, 1.45rem); }
 #readerBack { justify-self: start; }
-#readerClose { justify-self: end; }
+.reader-header .panel-actions { justify-self: end; }
+.reader-restart-icon { display: none; }
+@media (max-width: 440px) {
+  .reader-restart-label { display: none; }
+  .reader-restart-icon { display: inline; }
+  #reader .reader-header { grid-template-columns: auto 1fr auto; gap: 7px; }
+  #reader .reader-header h2 { text-align: center; }
+}
 #reader .reader-layout { display: grid; grid-template-columns: minmax(192px, 25%) minmax(0, 1fr); min-height: 0; }
 #reader .reader-index {
   padding: 22px 16px;

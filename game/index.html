@@ -27,6 +27,7 @@
         <button class="primary" id="start">开始旅行</button>
         <button class="quiet" id="coverJournal" aria-haspopup="dialog" aria-controls="journal">翻开手记</button>
         <button class="quiet" id="coverRecap" aria-haspopup="dialog" aria-controls="recap">旅程回顾</button>
+        <button class="quiet" type="button" data-restart aria-haspopup="dialog" aria-controls="restart">重新开始</button>
       </div>
     </div>
     <div class="cover-foot">
@@ -45,6 +46,7 @@
       <button id="mute" aria-pressed="false">声音</button>
       <button id="openJournal" aria-haspopup="dialog" aria-controls="journal"><kbd>J</kbd> 手记</button>
       <button id="openRecap" aria-haspopup="dialog" aria-controls="recap"><kbd>L</kbd> 回顾</button>
+      <button type="button" data-restart aria-haspopup="dialog" aria-controls="restart">重新开始</button>
     </nav>
     <div id="reticle" aria-hidden="true"></div>
     <div class="prompt" id="prompt"></div>
@@ -76,7 +78,21 @@
     <h2 id="endingTitle">今晚，星空还亮着。</h2>
     <p>飞行员有时会想起沙漠里那口井。抬头的时候，他也会想，远处有没有一朵玫瑰醒着。</p>
     <p id="endingNote"></p>
-    <div class="paper-foot"><button id="endJournal" class="primary">翻开手记</button><button id="endStay">留在星球</button></div>
+    <div class="paper-foot">
+      <button id="endJournal" class="primary">翻开手记</button>
+      <button id="endStay">留在星球</button>
+      <button type="button" data-restart aria-haspopup="dialog" aria-controls="restart">重新开始</button>
+    </div>
+  </dialog>
+
+  <dialog id="restart" aria-labelledby="restartTitle" aria-describedby="restartDescription">
+    <h2 id="restartTitle">重新开始旅行？</h2>
+    <p id="restartDescription">确认后将清除当前存档的章节进度、手记解锁和回顾记录，并从 B 612 出发。声音设置会保留。</p>
+    <p id="restartError" role="alert"></p>
+    <div class="paper-foot">
+      <button class="primary" type="button" id="cancelRestart" autofocus>取消</button>
+      <button type="button" id="confirmRestart">确认重新开始</button>
+    </div>
   </dialog>
 
   <script type="module" src="./src/main.js"></script>

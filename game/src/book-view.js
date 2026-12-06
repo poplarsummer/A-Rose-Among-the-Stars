@@ -27,7 +27,10 @@ const bookMarkup = `
           <span class="atlas-seal" aria-hidden="true">✧</span>
           <h2 id="journalTitle">星间旅行手记</h2>
         </div>
-        <button type="button" class="atlas-control atlas-close" data-atlas-action="close" aria-label="合上手记"><span aria-hidden="true">×</span><kbd>J</kbd></button>
+        <div class="panel-actions">
+          <button type="button" class="atlas-control restart-link" data-restart aria-haspopup="dialog" aria-controls="restart">重新开始</button>
+          <button type="button" class="atlas-control atlas-close" data-atlas-action="close" aria-label="合上手记"><span aria-hidden="true">×</span><kbd>J</kbd></button>
+        </div>
       </header>
       <div class="atlas-spread">
         <section class="atlas-map-page" aria-label="旅程路线">
@@ -320,6 +323,9 @@ export function createBookView(root, {onTravel, onRead, onClose}) {
   root.addEventListener('pointerleave', clearTilt);
 
   return {
+    resetSelection() {
+      actualPage = undefined;
+    },
     render(data) {
       context = data;
       const current = data.snapshot.current;
