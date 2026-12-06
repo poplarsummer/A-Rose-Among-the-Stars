@@ -429,17 +429,17 @@ export function createDrunkard(ctx) {
 
   const homeEntry = ctx.register(placements.home, {
     label: '软木瓶垫',
-    use: () => ctx.message('空瓶原先就搁在这块软木垫上。')
+    use: () => ctx.clue('空瓶原先就搁在这块软木垫上。')
   });
   const trayEntry = ctx.register(placements.tray, {
     label: '浅色晾瓶托',
-    use: () => ctx.message('浅色木托上有一条窄槽，形状和空瓶的底一样。')
+    use: () => ctx.clue('浅色木托上有一条窄槽，形状和空瓶的底一样。')
   });
   ctx.register(figure.figure, {
     label: '和酒鬼说话',
-    use: () => ctx.message(state.seenLoop
+    use: () => ctx.dialogue(state.seenLoop
       ? '他看了看桌面，又把手放在膝上。「我也记不得是从哪个杯印开始的。」'
-      : '他没有抬头。「我想把上一次忘了。」他的手又停在空瓶旁。')
+      : '他没有抬头。「我想把上一次忘了。」他的手又停在空瓶旁。', '酒鬼')
   });
 
   const bottleEntry = ctx.register(empty, {
@@ -467,7 +467,7 @@ export function createDrunkard(ctx) {
 
       if (state.seenLoop) {
         if (home && !state.complete) {
-          ctx.message('他把手收回膝上。小王子轻轻放好空瓶，陪他坐了一小会儿。');
+          ctx.dialogue('他把手收回膝上。小王子轻轻放好空瓶，陪他坐了一小会儿。');
           ctx.complete();
           ctx.objective(describe());
         }
@@ -500,7 +500,7 @@ export function createDrunkard(ctx) {
     state.seenLoop = true;
     ctx.save();
     ctx.objective(describe());
-    ctx.message('亮痕绕回了起点。他低头说：「我本来只想忘掉上一次。」这回他的手没去拿瓶。');
+    ctx.dialogue('亮痕绕回了起点。他低头说：「我本来只想忘掉上一次。」这回他的手没去拿瓶。', '酒鬼');
     ctx.sound('chime');
   }
 

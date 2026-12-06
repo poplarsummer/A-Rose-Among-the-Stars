@@ -304,7 +304,7 @@ export function createEarthDesert(ctx, journey) {
     label: '看那条金蛇',
     canTarget: inPhase('arrival'),
     use() {
-      ctx.message('金蛇抬起头。「这里是地球。要找人，可以先穿过石脊。等你想家了，再回来看看这片沙地。」');
+      ctx.dialogue('金蛇抬起头。「这里是地球。要找人，可以先穿过石脊。等你想家了，再回来看看这片沙地。」', '金蛇');
       ctx.sound('wind');
       journey.advance('echo');
     },
@@ -317,7 +317,7 @@ export function createEarthDesert(ctx, journey) {
       if (echoTime !== null) return;
       echoTime = 0;
       ctx.sound('clap', {gain: .45});
-      ctx.message('小王子问：「附近有人吗？」岩缝把最后几个字送向了另一边。');
+      ctx.dialogue('小王子问：「附近有人吗？」岩缝把最后几个字送向了另一边。', '小王子');
     },
   });
 
@@ -325,7 +325,7 @@ export function createEarthDesert(ctx, journey) {
     label: '和飞行员说话',
     canTarget: inPhase('pilot'),
     use() {
-      ctx.message('飞行员翻过空水壶。「飞机还没修好。我们先顺着这些石头去找水吧。」');
+      ctx.dialogue('飞行员翻过空水壶。「飞机还没修好。我们先顺着这些石头去找水吧。」', '飞行员');
       journey.advance('well');
     },
   });
@@ -340,12 +340,12 @@ export function createEarthDesert(ctx, journey) {
         state.earthWellTurns = turns;
         ctx.save();
         ctx.sound(turns === PULLS ? 'glass' : 'wood');
-        if (turns === 1) ctx.message('绳轮轻轻响了一声，井底有水声。');
-        if (turns === PULLS) ctx.message('木桶升到了石沿。水面盛着一点晨光。');
+        if (turns === 1) ctx.clue('绳轮轻轻响了一声，井底有水声。');
+        if (turns === PULLS) ctx.clue('木桶升到了石沿。水面盛着一点晨光。');
         return;
       }
       ctx.sound('glass');
-      ctx.message('两个人分着喝了水。小王子望着更远处的断墙：「我还记得来时那片沙地。」');
+      ctx.dialogue('两个人分着喝了水。小王子望着更远处的断墙：「我还记得来时那片沙地。」', '小王子');
       journey.advance('farewell');
     },
   });
@@ -355,13 +355,13 @@ export function createEarthDesert(ctx, journey) {
     canTarget: () => journey.phase() === 'farewell' || journey.phase() === 'finished',
     use() {
       if (journey.phase() === 'finished') {
-        ctx.message('飞行员后来常常抬头。他想，在某颗很小的星星上，也许还亮着一扇窗。');
+        ctx.dialogue('飞行员后来常常抬头。他想，在某颗很小的星星上，也许还亮着一扇窗。', '飞行员');
         return;
       }
       if (endTime !== null) return;
       endTime = 0;
       ctx.sound('wind');
-      ctx.message('小王子对飞行员说：「以后听到长长的风声，就当我在另一头笑。」夜色漫过脚边的石块。');
+      ctx.dialogue('小王子对飞行员说：「以后听到长长的风声，就当我在另一头笑。」夜色漫过脚边的石块。', '小王子');
     },
   });
 
@@ -382,7 +382,7 @@ export function createEarthDesert(ctx, journey) {
     if (echoTime >= 1.85) {
       echoTime = null;
       journey.advance('garden');
-      ctx.message('回声慢慢散开。石缝另一侧，地面留下了一列向北的浅石。');
+      ctx.clue('回声慢慢散开。石缝另一侧，地面留下了一列向北的浅石。');
     }
   }
 
@@ -401,7 +401,7 @@ export function createEarthDesert(ctx, journey) {
     const last = endTime;
     endTime += dt;
     if (last < 2.2 && endTime >= 2.2) {
-      ctx.message('沙地上安静下来。飞行员只记得，那天夜里星星一直都在。');
+      ctx.dialogue('沙地上安静下来。飞行员只记得，那天夜里星星一直都在。', '飞行员');
     }
     if (endTime >= 4.2) {
       endTime = null;

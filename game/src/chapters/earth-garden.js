@@ -268,13 +268,13 @@ export function createEarthGarden(ctx, journey) {
     label: '看看玫瑰',
     use() {
       if (journey.phase() === 'garden') {
-        ctx.message('一园子都是玫瑰。小王子在小径上站了一会儿。东边的麦穗动了动，有谁轻声说了句你好。');
+        ctx.dialogue('一园子都是玫瑰。小王子在小径上站了一会儿。东边的麦穗动了动，有谁轻声说了句你好。');
         journey.advance('fox');
       } else if (journey.phase() === 'gardenReturn') {
-        ctx.message('花还是那样多。他想起替自己的玫瑰挡过风，也记得她夜里盖着玻璃罩的样子。那些傍晚只发生在他们两个之间。');
+        ctx.dialogue('花还是那样多。他想起替自己的玫瑰挡过风，也记得她夜里盖着玻璃罩的样子。那些傍晚只发生在他们两个之间。', '小王子');
         journey.advance('foxFarewell');
       } else {
-        ctx.message('风一来，花香先越过了小径。');
+        ctx.clue('风一来，花香先越过了小径。');
       }
     }
   });
@@ -283,16 +283,16 @@ export function createEarthGarden(ctx, journey) {
     label: () => journey.phase() === 'foxFarewell' ? '向狐狸道别' : '和狐狸说话',
     use() {
       if (journey.phase() === 'foxFarewell') {
-        ctx.message('「以后听见风吹过麦田，我就会想起你的脚步。」狐狸把尾巴绕到脚边。远处西边的沙地里，露出了一片机翼。');
+        ctx.dialogue('「以后听见风吹过麦田，我就会想起你的脚步。」狐狸把尾巴绕到脚边。远处西边的沙地里，露出了一片机翼。', '狐狸');
         journey.advance('pilot');
       } else if (journey.phase() === 'fox' && !state.foxMet) {
         state.foxMet = true;
         ctx.save();
-        ctx.message('「你愿意让我熟悉你的脚步吗？先坐远一些，从那块浅色石头开始。」狐狸把耳朵朝向麦田，「等影子走过去，我们再坐近一点。」');
+        ctx.dialogue('「你愿意让我熟悉你的脚步吗？先坐远一些，从那块浅色石头开始。」狐狸把耳朵朝向麦田，「等影子走过去，我们再坐近一点。」', '狐狸');
       } else if (journey.phase() === 'fox') {
-        ctx.message('狐狸没有催你。麦穗擦着麦穗，响了一阵又停了。');
+        ctx.clue('狐狸没有催你。麦穗擦着麦穗，响了一阵又停了。');
       } else {
-        ctx.message('狐狸抬起耳朵，听了听麦田里的风。');
+        ctx.clue('狐狸抬起耳朵，听了听麦田里的风。');
       }
     }
   });
@@ -333,13 +333,15 @@ export function createEarthGarden(ctx, journey) {
     state.foxMeetings = index + 1;
     if (state.foxMeetings < SEATS.length) {
       ctx.save();
-      ctx.message(index === 0
-        ? '树影从石边滑了过去。狐狸没有躲开。「下一次，你可以坐近一点。」'
-        : '这回狐狸早已望着这边。它认出了你的脚步声。');
+      if (index === 0) {
+        ctx.dialogue('树影从石边滑了过去。狐狸没有躲开。「下一次，你可以坐近一点。」', '狐狸');
+      } else {
+        ctx.dialogue('这回狐狸早已望着这边。它认出了你的脚步声。');
+      }
       return;
     }
     ctx.sound('chime');
-    ctx.message('狐狸在近处趴了下来。「你再去看看那些玫瑰吧。回来时，我还在这儿。」');
+    ctx.dialogue('狐狸在近处趴了下来。「你再去看看那些玫瑰吧。回来时，我还在这儿。」', '狐狸');
     journey.advance('gardenReturn');
   }
 

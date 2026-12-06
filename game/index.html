@@ -8,6 +8,9 @@
   <title>A Rose Among the Stars</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./book.css">
+  <link rel="stylesheet" href="./recap.css">
+  <link rel="stylesheet" href="./reader.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
@@ -22,7 +25,8 @@
       <p class="cover-description">从玫瑰的傍晚出发，一路走到地球的星空下。</p>
       <div class="cover-actions">
         <button class="primary" id="start">开始旅行</button>
-        <button class="quiet" id="coverJournal">翻开手记</button>
+        <button class="quiet" id="coverJournal" aria-haspopup="dialog" aria-controls="journal">翻开手记</button>
+        <button class="quiet" id="coverRecap" aria-haspopup="dialog" aria-controls="recap">旅程回顾</button>
       </div>
     </div>
     <div class="cover-foot">
@@ -39,7 +43,8 @@
     </header>
     <nav class="hud-nav" aria-label="游戏菜单">
       <button id="mute" aria-pressed="false">声音</button>
-      <button id="openJournal"><kbd>J</kbd> 手记</button>
+      <button id="openJournal" aria-haspopup="dialog" aria-controls="journal"><kbd>J</kbd> 手记</button>
+      <button id="openRecap" aria-haspopup="dialog" aria-controls="recap"><kbd>L</kbd> 回顾</button>
     </nav>
     <div id="reticle" aria-hidden="true"></div>
     <div class="prompt" id="prompt"></div>
@@ -55,11 +60,15 @@
   </section>
 
   <dialog id="journal" aria-labelledby="journalTitle">
-    <div class="paper-head"><span>✧　星间旅行手记</span><button id="closeJournal" aria-label="合上手记">×</button></div>
-    <h2 id="journalTitle">旅途所记</h2>
-    <p id="journalNote">从 B 612 出发，沿着手记回到走过的星球。</p>
-    <div id="entries"></div>
-    <div class="paper-foot"><button id="journalResume" class="primary">合上手记</button></div>
+    <div id="journalBook"></div>
+  </dialog>
+
+  <dialog id="recap" aria-labelledby="recapTitle">
+    <div id="recapPanel"></div>
+  </dialog>
+
+  <dialog id="reader" aria-labelledby="readerTitle">
+    <div id="readerPanel"></div>
   </dialog>
 
   <dialog id="ending" aria-labelledby="endingTitle">

@@ -429,7 +429,7 @@ export function createGeographer(ctx) {
   }
 
   function sayNext() {
-    ctx.message('地理学家推来一张图。「沿这里去地球。」小王子在手记里补了一句：还想再见到那朵花。');
+    ctx.dialogue('地理学家推来一张图。「沿这里去地球。」小王子在手记里补了一句：还想再见到那朵花。', '地理学家');
   }
 
   function renderInk() {
@@ -441,22 +441,22 @@ export function createGeographer(ctx) {
 
   const trayEntry = ctx.register(tray, {
     label: '核验槽',
-    use: () => ctx.message(state.verified ? '样石已经留在巨册旁了。' : '槽底压着一道未填的样本编号。')
+    use: () => ctx.clue(state.verified ? '样石已经留在巨册旁了。' : '槽底压着一道未填的样本编号。')
   });
   ctx.register(volume.book, {
     label: '读巨册',
     use() {
       if (writing === null) {
-        ctx.message('页上是一道南面的铅笔轮廓。旁边留出一处，等有人带回能核验的样石。');
+        ctx.clue('页上是一道南面的铅笔轮廓。旁边留出一处，等有人带回能核验的样石。');
       } else if (writing < 2.65) {
-        ctx.message('他沿着铅笔线慢慢描过去。');
+        ctx.clue('他沿着铅笔线慢慢描过去。');
       } else {
         if (!state.readInk) {
           state.readInk = true;
           ctx.save();
           ctx.objective(objective());
         }
-        ctx.message('一瓣花落在页边，又被风吹起。「石头下次还找得到。花可能等不到下一次查勘。」小王子想到自己的玫瑰。');
+        ctx.dialogue('一瓣花落在页边，又被风吹起。「石头下次还找得到。花可能等不到下一次查勘。」小王子想到自己的玫瑰。', '地理学家');
       }
     }
   });
@@ -468,15 +468,15 @@ export function createGeographer(ctx) {
         ctx.complete();
         ctx.objective(objective());
       } else if (state.verified) {
-        ctx.message('「先看清墨线，再把下一站记进你自己的手记。」');
+        ctx.dialogue('「先看清墨线，再把下一站记进你自己的手记。」', '地理学家');
       } else {
-        ctx.message('「探险者把证据带回来，我才敢用墨水。桌上那页，还是铅笔写的。」');
+        ctx.dialogue('「探险者把证据带回来，我才敢用墨水。桌上那页，还是铅笔写的。」', '地理学家');
       }
     }
   });
   ctx.register(outcrop, {
     label: '查看岩脊',
-    use: () => ctx.message('从南边看，岩台平平地停了一截，折成缺口。再往右是一座尖峰。')
+    use: () => ctx.clue('从南边看，岩台平平地停了一截，折成缺口。再往右是一座尖峰。')
   });
 
   for (const spec of SAMPLES) {
@@ -484,7 +484,7 @@ export function createGeographer(ctx) {
     if (spec.matches && state.verified) sample.position.copy(TRAY).add(new THREE.Vector3(0, .060, 0));
     const home = ctx.register(platform, {
       label: '岩样座',
-      use: () => ctx.message('凿下的样石保留了露出地面的轮廓。')
+      use: () => ctx.clue('凿下的样石保留了露出地面的轮廓。')
     });
     ctx.register(sample, {
       label: '样石',
@@ -503,7 +503,7 @@ export function createGeographer(ctx) {
           return false;
         }
         if (!spec.matches) {
-          ctx.message('他拿铅笔在页边比了比。「和查勘稿上的轮廓对不上。」');
+          ctx.dialogue('他拿铅笔在页边比了比。「和查勘稿上的轮廓对不上。」', '地理学家');
           ctx.sound('click');
           return false;
         }
@@ -515,7 +515,7 @@ export function createGeographer(ctx) {
         ctx.save();
         ctx.sound('wood');
         ctx.objective(objective());
-        ctx.message('岩样的高台、缺口和尖峰对上了铅笔线。地理学家揭开墨水瓶。');
+        ctx.clue('岩样的高台、缺口和尖峰对上了铅笔线。地理学家揭开墨水瓶。');
         return true;
       }
     });

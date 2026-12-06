@@ -270,7 +270,7 @@ export function createB612(ctx) {
   inscriptionFace.rotation.y = Math.PI;
   ctx.register(inscriptionFace, {
     label: '四十四道刻痕',
-    use: () => ctx.message('有一天，我把每次日落都刻了下来。下一次，我想只看着它。'),
+    use: () => ctx.dialogue('有一天，我把每次日落都刻了下来。下一次，我想只看着它。', '小王子'),
   });
 
   for (let i = 0; i < 245; i++) {
@@ -331,9 +331,9 @@ export function createB612(ctx) {
   roseCenter.scale.y = 0.72;
   const roseTarget = ctx.register(bed, {
     label: '玫瑰',
-    use: () => ctx.message(state.covered
+    use: () => ctx.dialogue(state.covered
       ? '「晚安。风声绕过玻璃，也没有那么吵了。」'
-      : '「我喜欢这点太阳。可是风吹起来，我总得把叶子拢紧。」'),
+      : '「我喜欢这点太阳。可是风吹起来，我总得把叶子拢紧。」', '玫瑰'),
   });
 
   const ribbonMaterial = new THREE.MeshStandardMaterial({
@@ -361,7 +361,7 @@ export function createB612(ctx) {
     box(slot, 0.29, 0.018, 0.08, darkStone, 0, 0.061, 0);
     return ctx.register(slot, {
       label,
-      use: () => ctx.message('石槽能支撑挡风板。丝带和板影会随位置与角度发生变化。'),
+      use: () => ctx.clue('石槽能支撑挡风板。丝带和板影会随位置与角度发生变化。'),
     });
   }
   const outerSlot = makeSlot(OUTER_SLOT, clay, '外侧石槽');
@@ -419,7 +419,7 @@ export function createB612(ctx) {
   }
   const overlookTarget = ctx.register(platform, {
     label: '西侧观景点',
-    use: () => ctx.message('脚下有一圈晒暖的石头。把椅子放在这里，还能追上太阳。'),
+    use: () => ctx.clue('脚下有一圈晒暖的石头。把椅子放在这里，还能追上太阳。'),
   });
 
   let dusk = state.night ? 1 : 0;
@@ -477,7 +477,7 @@ export function createB612(ctx) {
       const sheltered = Math.abs(Math.sin(board.rotation.y)) >= 0.68 && interceptsBoard(board, UPWIND, 0.57);
       const shaded = interceptsBoard(board, SUN, 0.9);
       if (sheltered && !shaded) {
-        ctx.message('近处的丝带垂下来了，花瓣上还有一小片阳光。');
+        ctx.clue('近处的丝带垂下来了，花瓣上还有一小片阳光。');
         if (!state.night) nightDelay = 0;
       } else {
         if (!state.night) nightDelay = -1;
@@ -496,7 +496,7 @@ export function createB612(ctx) {
   ctx.register(dome, {
     label: '玻璃罩',
     pickup: !state.covered,
-    use: () => ctx.message('玻璃罩下，玫瑰安静下来了。'),
+    use: () => ctx.clue('玻璃罩下，玫瑰安静下来了。'),
     place: (entry, pose) => {
       if (pose.target === roseTarget || pose.position.distanceTo(ROSE) < 0.8) {
         if (!state.night || dusk < 0.79) {
@@ -509,7 +509,7 @@ export function createB612(ctx) {
         entry.pickup = false;
         applyPlacement(dome, position, 0, 'coverPose');
         ctx.sound('glass');
-        ctx.message('「晚安。等你看完日落，也说给我听吧。」');
+        ctx.dialogue('「晚安。等你看完日落，也说给我听吧。」', '玫瑰');
         stageObjective();
       } else {
         const position = floorPose(pose, 0.85, true);

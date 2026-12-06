@@ -563,14 +563,14 @@ export function createVanity(ctx) {
     if (!state.tried) {
       state.tried = true;
       ctx.save();
-      ctx.message('爱虚荣者摘下帽子。「欢迎，我当然认得最懂得鼓掌的客人。」');
+      ctx.dialogue('爱虚荣者摘下帽子。「欢迎，我当然认得最懂得鼓掌的客人。」', '爱虚荣者');
     }
     ctx.objective(describe());
   }
 
   const slot = ctx.register(props.slot, {
     label: '弧形石槽',
-    use: () => ctx.message('石面磨出一道浅弧，和木板的边很像。')
+    use: () => ctx.clue('石面磨出一道浅弧，和木板的边很像。')
   });
   ctx.register(props.audience, {label: '拍手', use: clap});
   const clapTarget = new THREE.Mesh(new THREE.BoxGeometry(1.8, .78, .06),
@@ -638,12 +638,12 @@ export function createVanity(ctx) {
         face(AUDIENCE);
         movement.noticeAt = time;
         ctx.objective(describe());
-        ctx.message('他朝两边各行了一次礼，末了低头看了很久。「这儿……只有一双脚印？」');
+        ctx.dialogue('他朝两边各行了一次礼，末了低头看了很久。「这儿……只有一双脚印？」', '爱虚荣者');
       } else {
         const landed = show.echoes.some(trace => trace.hit >= 0);
-        ctx.message(landed
+        ctx.dialogue(landed
           ? '爱虚荣者向一边行了礼，又转向另一边。「那位客人是不是站偏了？」'
-          : '爱虚荣者追着回声转过头，又愣住了。「掌声怎么跑偏了？那里连个空位都没有。」');
+          : '爱虚荣者追着回声转过头，又愣住了。「掌声怎么跑偏了？那里连个空位都没有。」', '爱虚荣者');
         for (const glow of props.wings) glow.visible = false;
         show = undefined;
         hint = adjustmentHint(board, ctx.rotationStep);

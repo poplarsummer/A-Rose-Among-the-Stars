@@ -1,0 +1,359 @@
+#recap {
+  --recap-bg: #191a24;
+  --recap-panel: #232531;
+  --recap-line: #f0d0a92c;
+  --recap-muted: #c6b8a8;
+  --recap-accent: #f4c793;
+  width: min(1050px, calc(100% - 32px));
+  max-height: calc(100% - 28px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #77615b;
+  border-radius: 18px;
+  background: var(--recap-bg);
+  color: #f6e7d6;
+  box-shadow: 0 30px 110px #100a17cc;
+  color-scheme: dark;
+  scrollbar-color: #8e6f5f var(--recap-bg);
+}
+
+#recap::backdrop {
+  background: #11101dcc;
+}
+
+#recapPanel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: min(700px, calc(100dvh - 34px));
+}
+
+.recap-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--recap-line);
+  background: linear-gradient(110deg, #2d2530, var(--recap-bg) 73%);
+}
+
+#recapTitle {
+  margin: 0;
+  font: 700 clamp(1.45rem, 3vw, 2rem)/1.25 Georgia, "Microsoft YaHei", serif;
+  letter-spacing: .05em;
+}
+
+#recap button {
+  color: inherit;
+}
+
+#recap button:focus-visible,
+.recap-pane:focus-visible,
+.recap-row:focus-visible {
+  outline: 2px solid var(--recap-accent);
+  outline-offset: 2px;
+}
+
+#recap .recap-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--recap-line);
+  border-radius: 50%;
+  background: #352e39;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.recap-workspace {
+  display: grid;
+  grid-template-columns: minmax(250px, .82fr) minmax(0, 1.35fr);
+  min-height: 0;
+}
+
+.recap-progress {
+  padding: 22px 24px 26px;
+  overflow: auto;
+  border-right: 1px solid var(--recap-line);
+  background: #211f2a;
+}
+
+.recap-section-title,
+.recap-task-group h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.recap-current-card {
+  padding: 17px 18px 16px;
+  border: 1px solid #dbad83;
+  border-radius: 11px;
+  background: linear-gradient(136deg, #f5e7cc 5%, #ead0ab 95%);
+  color: #412e31;
+}
+
+.recap-current-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #63453c;
+  font-size: .89rem;
+}
+
+.recap-state {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid #9a6757;
+  border-radius: 5px;
+}
+
+.recap-current-card h4 {
+  margin: 7px 0 11px;
+  font-size: 1.23rem;
+  line-height: 1.38;
+}
+
+#recap .recap-current-card p {
+  margin: 0;
+}
+
+#recap .recap-stage {
+  font-weight: 700;
+}
+
+#recap .recap-objective,
+#recap .recap-meter {
+  margin-top: 5px;
+}
+
+#recap .recap-resume {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid #7447354a;
+  color: #694a3d;
+  font-size: .89rem;
+}
+
+.recap-task-group {
+  margin-top: 22px;
+}
+
+.recap-task-group h3 {
+  margin-bottom: 8px;
+}
+
+#recap .recap-muted {
+  margin: 0;
+  color: var(--recap-muted);
+}
+
+.recap-tasks,
+.recap-log {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-tasks li {
+  position: relative;
+  padding: 7px 10px 7px 31px;
+  border-left: 1px solid var(--recap-line);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.recap-tasks li::before {
+  position: absolute;
+  top: .97em;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--recap-accent);
+  border-radius: 50%;
+  content: "";
+}
+
+.recap-task-done li::before {
+  border-color: #acd0b5;
+  background: #acd0b5;
+}
+
+.recap-task-pending li {
+  background: #f4c79310;
+}
+
+.recap-records {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.recap-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 12px 24px 0;
+  border-bottom: 1px solid var(--recap-line);
+}
+
+#recap .recap-tabs button {
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--recap-muted);
+  white-space: nowrap;
+}
+
+#recap .recap-tabs button:hover {
+  background: #f4c79312;
+  color: #f6e7d6;
+}
+
+#recap .recap-tabs [aria-selected="true"] {
+  border-bottom-color: var(--recap-accent);
+  background: #352e39;
+  color: #ffe1b7;
+  font-weight: 700;
+}
+
+.recap-pane {
+  overflow: auto;
+  padding: 20px 24px 28px;
+  scrollbar-gutter: stable;
+}
+
+.recap-timeline-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: -10px;
+  padding: 10px 0 13px;
+  background: var(--recap-bg);
+}
+
+.recap-timeline-header .recap-section-title {
+  margin: 0;
+}
+
+#recap .recap-jump {
+  padding: 6px 10px;
+  border-color: #c298726e;
+  border-radius: 6px;
+  background: #392e39;
+  color: #ffe1b7;
+  font-size: .89rem;
+  white-space: nowrap;
+}
+
+.recap-log {
+  gap: 10px;
+}
+
+.recap-hints-group + .recap-hints-group {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--recap-line);
+}
+
+.recap-row {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--recap-line);
+  border-left: 2px solid #bb9077;
+  border-radius: 8px;
+  background: var(--recap-panel);
+  overflow-wrap: anywhere;
+}
+
+.recap-row[data-record-type="clue"] {
+  border-left-color: #a6c7b1;
+}
+
+.recap-row-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.recap-row-role {
+  color: #f6cfaa;
+}
+
+.recap-row-time,
+#recap .recap-row-context {
+  color: var(--recap-muted);
+  font-size: .82rem;
+}
+
+#recap .recap-row-context {
+  margin: 3px 0 5px;
+}
+
+#recap .recap-row-body {
+  margin: 0;
+  line-height: 1.62;
+}
+
+.recap-empty {
+  padding: 18px;
+  border: 1px dashed #f0d0a943;
+  border-radius: 8px;
+  color: var(--recap-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 730px) {
+  #recapPanel {
+    height: auto;
+  }
+
+  .recap-workspace {
+    display: block;
+  }
+
+  .recap-top {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 13px 17px;
+  }
+
+  .recap-progress {
+    border-right: 0;
+    border-bottom: 1px solid var(--recap-line);
+  }
+
+  .recap-progress,
+  .recap-pane {
+    padding-inline: 16px;
+    overflow: visible;
+  }
+
+  .recap-tabs {
+    padding-inline: 16px;
+  }
+
+  .recap-row {
+    scroll-margin-top: 74px;
+  }
+
+  .recap-timeline-header {
+    top: 69px;
+  }
+}

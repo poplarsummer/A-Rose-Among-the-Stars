@@ -1,3 +1,5 @@
+import {readJournal} from './journal.js';
+
 const key = 'a-rose-among-the-stars-v1';
 const version = 5;
 
@@ -8,7 +10,10 @@ export function isUnlocked(chapter, progress) {
 }
 
 export function readProgress(route) {
-  const empty = {version, current: route[0].id, chapters: {}, muted: false, legacyLampUnlocked: false};
+  const empty = {
+    version, current: route[0].id, chapters: {}, muted: false, legacyLampUnlocked: false,
+    journal: readJournal()
+  };
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (!saved || typeof saved.chapters !== 'object' || !saved.chapters) return empty;
@@ -20,6 +25,7 @@ export function readProgress(route) {
     const progress = {
       ...empty,
       chapters,
+      journal: readJournal(saved.journal, chapters),
       muted: saved.muted === true,
       legacyLampUnlocked: saved.legacyLampUnlocked === true
         || (saved.version === undefined && chapters.b612?.complete === true)

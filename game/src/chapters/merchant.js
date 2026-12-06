@@ -538,18 +538,18 @@ export function createMerchant(ctx) {
   ctx.register(figure.root, {
     label: '和商人说话',
     use() {
-      ctx.message(state.ledgerCorrected || state.complete
+      ctx.dialogue(state.ledgerCorrected || state.complete
         ? '商人捏着纸条。「这些可都是我的星星。」他把算盘拨回了第一格。'
-        : '他没抬头。「东边六颗，西边七颗。一共十三颗，当然一颗也没错。」');
+        : '他没抬头。「东边六颗，西边七颗。一共十三颗，当然一颗也没错。」', '商人');
     }
   });
   ctx.register(ledger, {
     label: () => state.ledgerCorrected || state.complete ? '查看账本' : aligned ? '更正账本' : '核对账本',
     use() {
       if (state.ledgerCorrected || state.complete) {
-        ctx.message(`账本写着 ${UNIQUE_COUNT} 颗。小王子想起自己的花和火山：「那些星星从你这里得到了什么？」`);
+        ctx.dialogue(`账本写着 ${UNIQUE_COUNT} 颗。小王子想起自己的花和火山：「那些星星从你这里得到了什么？」`, '小王子');
       } else if (!aligned) {
-        ctx.message('账本的两栏分别记着东天和西天。两个星区挨得很近。');
+        ctx.clue('账本的两栏分别记着东天和西天。两个星区挨得很近。');
       } else {
         state.ledgerCorrected = true;
         closeTime = 0;
@@ -557,7 +557,7 @@ export function createMerchant(ctx) {
         ctx.save();
         ctx.sound('wood');
         ctx.objective(instructions());
-        ctx.message(`商人把 ${RAW_COUNT} 改成 ${UNIQUE_COUNT}，折好纸条，又低头去拨算盘。`);
+        ctx.dialogue(`商人把 ${RAW_COUNT} 改成 ${UNIQUE_COUNT}，折好纸条，又低头去拨算盘。`);
       }
     }
   });
@@ -588,7 +588,7 @@ export function createMerchant(ctx) {
         const before = closeTime;
         closeTime += dt;
         if (before < 1.15 && closeTime >= 1.15) {
-          ctx.message('小王子想起自己的花和火山。「那些星星从你这里得到了什么？」');
+          ctx.dialogue('小王子想起自己的花和火山。「那些星星从你这里得到了什么？」', '小王子');
         }
         if (closeTime >= 4.20) {
           closeTime = null;

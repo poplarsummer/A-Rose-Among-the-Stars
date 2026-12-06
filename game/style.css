@@ -75,9 +75,6 @@ dialog h2 { margin: .7rem 0; font: 700 1.8rem Georgia, "Microsoft YaHei", serif;
 .paper-head { color: #754d41; display: flex; justify-content: space-between; align-items: center; font-size: .87rem; letter-spacing: .13em; border-bottom: 1px solid #86614760; padding-bottom: 10px; }
 dialog button { background: #fbf1e1; border-color: #a87c665f; }
 .paper-head button { padding: 0 .55rem; font-size: 1.4rem; }
-#entries { display: grid; gap: 9px; margin: 18px 0; }
-.entry { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
-.entry span { color: #744e3c; font-size: .88rem; }
 @media (max-width: 720px) {
   .cover { background: linear-gradient(90deg, #161420de, #1614205c 91%); }
   .cover-foot { flex-direction: column; }

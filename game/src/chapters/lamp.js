@@ -513,25 +513,25 @@ export function createLamp(ctx) {
 
   function useSwitch() {
     if (dozing || state.manualOff) {
-      ctx.message('点灯人：手闸歇一会儿吧。落日和日出，现在各有一片拨片。')
+      ctx.dialogue('点灯人：手闸歇一会儿吧。落日和日出，现在各有一片拨片。', '点灯人')
       return
     }
     if (!state.manualOn) {
       if (turns < -0.0001) {
-        ctx.message('点灯人：西边还露着太阳的一角。再等一下。')
+        ctx.dialogue('点灯人：西边还露着太阳的一角。再等一下。', '点灯人')
         return
       }
       switchLamp(true)
       state.manualOn = true
-      ctx.message('点灯人：亮得正好。等影子倒向另一侧，还得麻烦你一次。')
+      ctx.dialogue('点灯人：亮得正好。等影子倒向另一侧，还得麻烦你一次。', '点灯人')
     } else {
       if (turns < 0.4999) {
-        ctx.message('点灯人：天边还留着一点夜色。天亮了再收灯。')
+        ctx.dialogue('点灯人：天边还留着一点夜色。天亮了再收灯。', '点灯人')
         return
       }
       switchLamp(false)
       state.manualOff = true
-      ctx.message('点灯人：这两片沿着刻线拨。中间那道铜刻线，恰好对着地平线。')
+      ctx.dialogue('点灯人：这两片沿着刻线拨。中间那道铜刻线，恰好对着地平线。', '点灯人')
     }
     ctx.save()
     ctx.objective(describeGoal())
@@ -551,11 +551,11 @@ export function createLamp(ctx) {
       label: () => `${control.name}拨片 · ${SETTINGS[state[control.key]]}`,
       use: () => {
         if (!state.manualOff) {
-          ctx.message('点灯人：先用手闸亮一次、熄一次。看过两边的天色，就会认拨片上的刻痕了。')
+          ctx.dialogue('点灯人：先用手闸亮一次、熄一次。看过两边的天色，就会认拨片上的刻痕了。', '点灯人')
           return
         }
         if (dozing) {
-          ctx.message('两片拨片顺着日出和日落准时交接。')
+          ctx.clue('两片拨片顺着日出和日落准时交接。')
           return
         }
         state[control.key] = (state[control.key] + 1) % SETTINGS.length
@@ -573,9 +573,10 @@ export function createLamp(ctx) {
   talkTarget.castShadow = false
   ctx.register(talkTarget, {
     label: () => dozing ? '看看点灯人' : '和点灯人说话',
-    use: () => ctx.message(dozing
-      ? '点灯人的帽檐轻轻晃着。他总算能闭一会儿眼了。'
-      : '点灯人：以前我还来得及泡茶。如今，影子刚走到脚边，又掉头跑回去了。'),
+    use() {
+      if (dozing) ctx.clue('点灯人的帽檐轻轻晃着。他总算能闭一会儿眼了。')
+      else ctx.dialogue('点灯人：以前我还来得及泡茶。如今，影子刚走到脚边，又掉头跑回去了。', '点灯人')
+    },
   })
 
   function runMechanism(previous) {
@@ -591,7 +592,7 @@ export function createLamp(ctx) {
       if (verified === 3) {
         dozing = true
         sleepDelay = 2.8
-        ctx.message('灯光准时走完了一整轮。点灯人坐下，把帽檐拉低了些。')
+        ctx.dialogue('灯光准时走完了一整轮。点灯人坐下，把帽檐拉低了些。')
       } else if (changed) {
         const feedback = ['太阳还在地平线上方', '太阳正好落到地平线', '四周已经入夜'][setting]
         const morningFeedback = ['天边还没亮', '太阳正好升到地平线', '太阳已经爬起来了'][setting]
@@ -604,9 +605,8 @@ export function createLamp(ctx) {
   }
 
   ctx.objective(describeGoal())
-  ctx.message(dozing
-    ? '你又回到灯下了。点灯人还在打盹。'
-    : '点灯人：这颗星转得太快了。来，我把手闸借给你。')
+  if (dozing) ctx.dialogue('你又回到灯下了。点灯人还在打盹。')
+  else ctx.dialogue('点灯人：这颗星转得太快了。来，我把手闸借给你。', '点灯人')
   skyAndLamp(sky, lighting, lamp, turns, bulb)
   animatePerson(person, dozing, 0, seated)
 

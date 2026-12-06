@@ -1,0 +1,148 @@
+#reader {
+  color-scheme: light;
+  color: #43302e;
+  background: #f7eddb url("./paper.svg");
+  border: 1px solid #e0ccab;
+  border-radius: 13px;
+  width: min(1050px, calc(100vw - 30px));
+  height: min(780px, calc(100dvh - 30px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+#readerPanel { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#reader .reader-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 13px clamp(12px, 3vw, 28px);
+  border-bottom: 1px solid #93705066;
+  background: #eedac0;
+}
+#reader .reader-header h2 { margin: 0; color: #522b29; font-size: clamp(1.1rem, 3vw, 1.45rem); }
+#readerBack { justify-self: start; }
+#readerClose { justify-self: end; }
+#reader .reader-layout { display: grid; grid-template-columns: minmax(192px, 25%) minmax(0, 1fr); min-height: 0; }
+#reader .reader-index {
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid #98704b57;
+  background: linear-gradient(100deg, #b4825015, transparent 83%, #7a563518);
+}
+#reader label { font-size: .88rem; font-weight: 700; color: #653d34; }
+#reader button,
+#reader select {
+  font: inherit;
+  color: #573630;
+  background: #fcf4e5;
+  border: 1px solid #9e7b5d88;
+  border-radius: 5px;
+  padding: 6px 10px;
+  min-height: 36px;
+}
+#reader button:hover:not(:disabled) { background: #efdbc1; border-color: #986345; }
+#reader :focus-visible { outline: 2px solid #923e38; outline-offset: 3px; }
+#reader select { min-width: 0; max-width: 100%; }
+#reader .reader-compact-label,
+#reader .reader-compact-select { display: none; }
+#reader .reader-index-list { list-style: none; margin: 13px 0 0; padding: 0; display: grid; gap: 6px; }
+#reader .reader-index-entry {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px;
+  font-size: .91rem;
+  line-height: 1.4;
+}
+#reader .reader-index-entry[aria-current="page"] {
+  border-color: #8d5141;
+  box-shadow: inset 3px 0 #aa5447;
+  background: #eddbc4;
+  font-weight: 700;
+}
+#reader .reader-index-place { display: block; color: #74523c; font-size: .82rem; margin-top: 3px; }
+#reader .reader-locked { color: #755f55; border-left: 1px dashed #a88869; border-radius: 0; }
+#reader .reader-page { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; }
+#reader .reader-tools,
+#reader .reader-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px clamp(12px, 3vw, 28px);
+  background: #f3e5d0;
+}
+#reader .reader-tools { border-bottom: 1px solid #99735440; }
+#reader .reader-tools label { display: flex; gap: 8px; align-items: center; min-width: 0; white-space: nowrap; }
+#reader .reader-size { display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+#reader .reader-size output { min-width: 44px; text-align: center; font-size: .86rem; color: #634538; }
+#reader .reader-content { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+#reader .reader-article {
+  --reading-size: 18px;
+  width: min(100%, 670px);
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 38px) clamp(16px, 5vw, 62px) 34px;
+  font-family: "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+  font-size: var(--reading-size);
+  line-height: 1.95;
+}
+#reader .reader-original-chapter { color: #7c493a; font-size: .94rem; margin: 0 0 7px; }
+#reader .reader-original-chapter + h3 { margin-top: 0; }
+#reader .reader-article h3 { color: #4f2429; font-size: clamp(1.55rem, 3.8vw, 2.35rem); line-height: 1.26; margin-bottom: 22px; }
+#reader .reader-place { border: 1px solid #b58465; border-radius: 999px; padding: 4px 9px; margin-left: 10px; font-family: system-ui, sans-serif; font-size: .78rem; background: #eedabd; }
+#reader .reader-editorial-label,
+#reader .reader-current-stage,
+#reader .reader-sources { font-family: system-ui, sans-serif; color: #704c40; font-size: .87rem; }
+#reader .reader-editorial-label { margin: 0 0 9px; }
+#reader .reader-current-stage { margin: -10px 0 18px; }
+#reader .reader-segment + .reader-segment { margin-top: 23px; }
+#reader .reader-segment h4 { margin: 0 0 3px; color: #633833; font-size: 1.06em; }
+#reader .reader-article p { line-height: inherit; }
+#reader .reader-segment p { margin: 0; }
+#reader .reader-quote {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border-left: 2px solid #bc845d;
+  background: #e8c7a535;
+}
+#reader .reader-quote blockquote { margin: 0 0 4px; font: italic 1.13em/1.5 Georgia, serif; color: #6a3438; }
+#reader .reader-quote figcaption { color: #744e40; font-size: .84rem; font-family: system-ui, sans-serif; }
+#reader .reader-sources { border-top: 1px solid #9a73585e; margin-top: 25px; padding-top: 12px; }
+#reader .reader-sources span { display: block; margin-bottom: 5px; }
+#reader a { color: #783e35; text-underline-offset: 3px; }
+#reader .reader-sources a { margin-right: 14px; }
+#reader .reader-navigation { border-top: 1px solid #99735440; }
+#reader .reader-navigation button { white-space: nowrap; }
+#reader .reader-navigation output { text-align: center; color: #6d4b3e; font-size: .86rem; }
+@media (max-width: 680px) {
+  #reader { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+  #reader .reader-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #reader .reader-index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 8px;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid #98704b57;
+  }
+  #reader .reader-index label { grid-row: 1; }
+  #reader .reader-index select { grid-row: 2; }
+  #reader .reader-index-list { display: none; }
+  #reader .reader-compact-label,
+  #reader .reader-compact-select { display: block; }
+  #reader .reader-tools, #reader .reader-navigation { padding-block: 6px; }
+}
+@media (max-width: 370px) {
+  #reader .reader-tools label { gap: 4px; }
+  #reader button, #reader select { padding-inline: 6px; }
+  #reader .reader-size { gap: 3px; }
+  #reader .reader-size output { min-width: 36px; }
+  #reader .reader-navigation output { font-size: .76rem; }
+  #reader .reader-place { margin-left: 5px; }
+}

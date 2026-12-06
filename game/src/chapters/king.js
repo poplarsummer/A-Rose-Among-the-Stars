@@ -460,7 +460,7 @@ export function createKing(ctx) {
     label: () => state.complete ? '请国王重演日落' : '请国王下令',
     use() {
       if (sunTime !== null) {
-        ctx.message('国王：嘘，太阳正在往它该去的地方走。');
+        ctx.dialogue('国王：嘘，太阳正在往它该去的地方走。', '国王');
         return;
       }
       if (!state.complete && index !== SUNSET_INDEX) {
@@ -468,9 +468,9 @@ export function createKing(ctx) {
         ctx.save();
         flourish = 1.15;
         ctx.sound('wood');
-        ctx.message(index < SUNSET_INDEX
+        ctx.dialogue(index < SUNSET_INDEX
           ? '国王举起权杖。太阳一动不动。「刚才是彩排！皇家历归我，影子倒有自己的主意。」'
-          : '国王敲了敲历页。「这个时辰，太阳早已回家。本王要下达它赶得上的命令。」');
+          : '国王敲了敲历页。「这个时辰，太阳早已回家。本王要下达它赶得上的命令。」', '国王');
         ctx.objective(describe());
         return;
       }
@@ -478,7 +478,7 @@ export function createKing(ctx) {
       flourish = 1.25;
       sky.set(0);
       ctx.sound('chime');
-      ctx.message('国王：「请面向王座左边。本王准许傍晚先走到地平线。」');
+      ctx.dialogue('国王：「请面向王座左边。本王准许傍晚先走到地平线。」', '国王');
       ctx.objective(describe());
     }
   });
@@ -508,7 +508,7 @@ export function createKing(ctx) {
       state.observed = true;
       ctx.save();
       ctx.sound('wood');
-      ctx.message('铜钉拉出长影。石旁的双刻线记着太阳碰到地平线的时辰：' + SUNSET_TIME + '。');
+      ctx.clue('铜钉拉出长影。石旁的双刻线记着太阳碰到地平线的时辰：' + SUNSET_TIME + '。');
       ctx.objective(describe());
     }
   });
@@ -541,13 +541,13 @@ export function createKing(ctx) {
       if (previous < 4.55 && sunTime >= 4.55) {
         flourish = 1.10;
         ctx.sound('wood');
-        ctx.message('国王：「时辰到了。我命令太阳，从容地落下！」');
+        ctx.dialogue('国王：「时辰到了。我命令太阳，从容地落下！」', '国王');
       }
       if (sunTime >= SUNSET_LENGTH) {
         sunTime = null;
         ctx.complete();
         ctx.objective('日落已写入手记 · 可以再请国王重演');
-        ctx.message('国王抚平历页：「今晚的太阳，十分守时。」');
+        ctx.dialogue('国王抚平历页：「今晚的太阳，十分守时。」', '国王');
       }
     }
   };

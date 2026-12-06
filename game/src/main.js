@@ -9,15 +9,20 @@ import {createGeographer} from './chapters/geographer.js';
 import {createEarth} from './chapters/earth.js';
 import {createCover} from './cover.js';
 import {isUnlocked, readProgress, writeProgress} from './progress.js';
+import {chapterCatalog, earthPhases} from './journal-catalog.js';
+import {createJournal} from './journal.js';
 import {createSound} from './sound.js';
+import {createBookView} from './book-view.js';
+import {createRecapView} from './recap-view.js';
+import {createReaderView} from './reader-view.js';
 
 const rotationStep = Math.PI / 12;
 
 const get = id => document.getElementById(id);
 const ui = Object.fromEntries([
-  'viewport', 'cover', 'start', 'coverJournal', 'hud', 'chapterNumber', 'chapterTitle',
+  'viewport', 'cover', 'start', 'coverJournal', 'coverRecap', 'hud', 'chapterNumber', 'chapterTitle',
   'objective', 'mute', 'openJournal', 'reticle', 'prompt', 'message', 'resumeCanvas', 'lookControl',
-  'journal', 'journalNote', 'closeJournal', 'journalResume', 'entries', 'ending',
+  'journal', 'journalBook', 'recap', 'recapPanel', 'openRecap', 'reader', 'readerPanel', 'ending',
   'endingNote', 'endJournal', 'endStay'
 ].map(id => [id, get(id)]));
 
@@ -27,21 +32,19 @@ try {
   console.error(error);
   ui.start.disabled = true;
   ui.coverJournal.disabled = true;
+  ui.coverRecap.disabled = true;
   document.querySelector('.cover-description').textContent = '三维画面未能启动。请用启用了 WebGL 的桌面浏览器打开。';
 }
 
 function run() {
-  const chapters = [
-    {id: 'b612', name: 'B 612 的傍晚', location: 'B 612', create: createB612},
-    {id: 'king', name: '325 号星球的国王', location: '小行星 325', requires: 'b612', create: createKing},
-    {id: 'vanity', name: '326 号星球的爱虚荣者', location: '小行星 326', requires: 'king', create: createVanity},
-    {id: 'drunkard', name: '327 号星球的酒鬼', location: '小行星 327', requires: 'vanity', create: createDrunkard},
-    {id: 'merchant', name: '328 号星球的商人', location: '小行星 328', requires: 'drunkard', create: createMerchant},
-    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'merchant', create: createLamp},
-    {id: 'geographer', name: '330 号星球的地理学家', location: '小行星 330', requires: 'lamp', create: createGeographer},
-    {id: 'earth', name: '地球 · 麦田与星光', location: '地球', requires: 'geographer', create: createEarth}
-  ];
+  const factories = {
+    b612: createB612, king: createKing, vanity: createVanity, drunkard: createDrunkard,
+    merchant: createMerchant, lamp: createLamp, geographer: createGeographer, earth: createEarth
+  };
+  const chapters = chapterCatalog.map(chapter => ({...chapter, create: factories[chapter.id]}));
   const progress = readProgress(chapters);
+  const journal = createJournal(progress);
+  const dialogs = [ui.journal, ui.recap, ui.reader, ui.ending];
   const audio = createSound();
   audio.mute(progress.muted);
 
@@ -73,6 +76,7 @@ function run() {
   let scene = coverScene;
   let level;
   let current;
+  let visit;
   let entries = [];
   let held = null;
   let carryModel;
@@ -84,6 +88,29 @@ function run() {
   let completeAt = Infinity;
   let dragLook = false;
   let dragging = false;
+  let lookAttempt = 0;
+  let legacyLookPending = false;
+  let storageNote = '';
+
+  const book = createBookView(ui.journalBook, {
+    onTravel(id) {
+      const chapter = chapters.find(item => item.id === id);
+      if (!chapter || !isUnlocked(chapter, progress)) return;
+      ui.journal.close();
+      if (current === chapter) requestLook();
+      else enter(chapter);
+    },
+    onRead(selection) {
+      reader.render(journal.snapshot(), selection);
+      pauseFor(ui.reader);
+    },
+    onClose: () => closePanel(ui.journal)
+  });
+  const recap = createRecapView(ui.recapPanel, {onClose: () => closePanel(ui.recap)});
+  const reader = createReaderView(ui.readerPanel, {
+    onClose: () => closePanel(ui.reader),
+    onBack: () => pauseFor(ui.journal)
+  });
 
   function resize() {
     camera.aspect = innerWidth / innerHeight;
@@ -94,14 +121,28 @@ function run() {
   resize();
 
   function save() {
-    ui.journalNote.textContent = writeProgress(progress)
-      ? '从 B 612 出发，沿着手记回到走过的星球。'
-      : '这个浏览器暂时无法写入存档。进度会保留到关闭或刷新页面前。';
+    storageNote = writeProgress(progress) ? '' : '浏览器暂时无法写入存档。进度会保留到本次会话结束。';
   }
 
-  function message(text) {
+  function displayMessage(text) {
     ui.message.textContent = text;
     messageUntil = elapsed + Math.max(4, Math.min(8, text.length * .16));
+  }
+
+  function dispatch(chapterVisit, event) {
+    const changed = journal.dispatch(chapterVisit, event);
+    if (changed) save();
+    return changed;
+  }
+
+  function message(chapterVisit, event) {
+    if (chapterVisit !== visit) return;
+    displayMessage(event.text);
+    dispatch(chapterVisit, event);
+  }
+
+  function operationHint(text) {
+    message(visit, {type: 'hint', source: 'operation', text});
   }
 
   function updateMute() {
@@ -154,8 +195,8 @@ function run() {
     if (scene !== coverScene) disposeScene(scene);
     keys.clear();
     current = chapter;
-    progress.current = chapter.id;
-    const state = progress.chapters[chapter.id] ??= {};
+    const chapterVisit = journal.enter(chapter.id);
+    visit = chapterVisit;
     elapsed = 0;
     completeAt = Infinity;
     scene = new THREE.Scene();
@@ -169,21 +210,25 @@ function run() {
     ui.objective.textContent = '';
     ui.prompt.textContent = '';
     level = chapter.create({
-      scene, camera, state, rotationStep,
+      scene, camera, state: chapterVisit.state, rotationStep,
       register(object, options) {
         const entry = {object, ...options};
         entries.push(entry);
         return entry;
       },
-      message,
-      objective: text => { ui.objective.textContent = text; },
-      save,
+      message: text => message(chapterVisit, {type: 'hint', text}),
+      dialogue: (text, speaker) => message(chapterVisit, {type: 'dialogue', text, speaker}),
+      clue: text => message(chapterVisit, {type: 'clue', text}),
+      objective(text) {
+        if (chapterVisit !== visit) return;
+        ui.objective.textContent = text;
+        dispatch(chapterVisit, {type: 'objective', text});
+      },
+      save: () => dispatch(chapterVisit, {type: 'checkpoint'}),
       sound: audio.sound,
       held: () => held,
       complete() {
-        if (state.complete) return;
-        state.complete = true;
-        save();
+        if (!dispatch(chapterVisit, {type: 'complete'})) return;
         audio.sound('chime');
         completeAt = elapsed + (chapter.id === 'lamp' || chapter.id === 'earth' ? 4 : 2.4);
       }
@@ -194,56 +239,79 @@ function run() {
     pitch = level.pitch ?? -.08;
     updateView();
     audio.breeze(chapter.id === 'b612' ? .54 : .24);
-    save();
+    dispatch(chapterVisit, {type: 'checkpoint'});
     requestLook();
   }
 
-  function renderJournal() {
-    const next = chapters.find(chapter => isUnlocked(chapter, progress) && !progress.chapters[chapter.id]?.complete);
-    ui.entries.replaceChildren(...chapters.map(chapter => {
-      const row = document.createElement('button');
-      row.className = 'entry';
-      const title = document.createElement('strong');
-      const badge = document.createElement('span');
-      title.textContent = chapter.name;
-      const state = progress.chapters[chapter.id];
-      const unlocked = isUnlocked(chapter, progress);
-      badge.textContent = !unlocked ? '待解锁'
-        : state?.complete ? '已到访'
-        : state ? '继续探索'
-        : chapter === next && chapter.requires ? '推荐下一站' : '出发';
-      row.disabled = !unlocked;
-      row.append(title, badge);
-      row.onclick = () => {
-        ui.journal.close();
-        if (current === chapter) requestLook();
-        else enter(chapter);
-      };
-      return row;
-    }));
+  function earthRoute(snapshot) {
+    const state = progress.chapters.earth;
+    const phases = Object.entries(earthPhases);
+    const reached = state?.complete ? phases.length - 1
+      : state ? Math.max(0, phases.findIndex(([id]) => id === state.phase)) : -1;
+    const areas = new Map();
+    for (const [index, [, phase]] of phases.entries()) {
+      const {areaId: id, name, originalChapters} = phase;
+      if (!areas.has(id)) {
+        const visited = index <= reached;
+        areas.set(id, {
+          id, name, unlocked: visited, visited, complete: state?.complete === true, originalChapters: [],
+          current: snapshot.current.chapterId === 'earth' && snapshot.current.areaId === id
+        });
+      }
+      const area = areas.get(id);
+      for (const number of originalChapters) {
+        if (!area.originalChapters.includes(number)) area.originalChapters.push(number);
+      }
+    }
+    return [...areas.values()];
+  }
+
+  function panelOpen() {
+    return dialogs.some(dialog => dialog.open);
   }
 
   function pauseFor(dialog) {
+    if (dialog.open) return;
     keys.clear();
     dragging = false;
+    lookAttempt++;
+    legacyLookPending = false;
     if (document.pointerLockElement) document.exitPointerLock();
     audio.breeze(0);
+    for (const other of dialogs) {
+      if (other.open) other.close();
+    }
     dialog.showModal();
     syncPointer();
   }
 
   function showJournal() {
-    renderJournal();
+    dispatch(visit, {type: 'review'});
+    const snapshot = journal.snapshot();
+    const pages = chapterCatalog.map(chapter => ({
+      ...chapter,
+      unlocked: isUnlocked(chapter, progress),
+      visited: Boolean(progress.chapters[chapter.id]),
+      complete: progress.chapters[chapter.id]?.complete === true
+    }));
+    book.render({chapters: pages, snapshot, earthAreas: earthRoute(snapshot), storageNote});
     pauseFor(ui.journal);
   }
 
-  function closeJournal() {
-    ui.journal.close();
-    if (current) requestLook();
+  function showRecap() {
+    recap.render(journal.snapshot());
+    pauseFor(ui.recap);
+  }
+
+  function closePanel(dialog) {
+    dialog.close();
+    keys.clear();
+    dragging = false;
+    requestLook();
   }
 
   function requestLook() {
-    if (!current || ui.journal.open || ui.ending.open) return;
+    if (!current || panelOpen()) return;
     audio.start();
     audio.breeze(current.id === 'b612' ? .54 : .24);
     if (cameraLocked()) return;
@@ -251,12 +319,17 @@ function run() {
       syncPointer();
       return;
     }
+    const attempt = ++lookAttempt;
+    const fallback = () => {
+      if (attempt === lookAttempt && !panelOpen() && !cameraLocked()) enableDragLook();
+    };
     try {
       const request = renderer.domElement.requestPointerLock?.();
-      request?.catch(enableDragLook);
-      if (!renderer.domElement.requestPointerLock) enableDragLook();
+      legacyLookPending = Boolean(renderer.domElement.requestPointerLock && !request?.catch);
+      if (request?.catch) request.catch(fallback);
+      if (!renderer.domElement.requestPointerLock) fallback();
     } catch {
-      enableDragLook();
+      fallback();
     }
   }
 
@@ -265,7 +338,7 @@ function run() {
   }
 
   function gameplayActive() {
-    return current && !ui.journal.open && !ui.ending.open && (cameraLocked() || dragLook);
+    return current && !panelOpen() && (cameraLocked() || dragLook);
   }
 
   function enableDragLook() {
@@ -273,24 +346,27 @@ function run() {
     dragLook = true;
     ui.lookControl.textContent = '按住左键拖动 环顾';
     syncPointer();
-    if (current) message('按住鼠标左键拖动画面可以环顾。');
+    if (current) operationHint('按住鼠标左键拖动画面可以环顾。');
   }
 
   function syncPointer() {
     keys.clear();
-    ui.resumeCanvas.hidden = !current || cameraLocked() || dragLook || ui.journal.open || ui.ending.open;
+    ui.resumeCanvas.hidden = !current || cameraLocked() || dragLook || panelOpen();
   }
 
   ui.start.textContent = progress.chapters.b612 ? '继续旅行' : '开始旅行';
   ui.start.onclick = () => enter(chapters.find(chapter => chapter.id === progress.current));
   ui.coverJournal.onclick = showJournal;
+  ui.coverRecap.onclick = showRecap;
   ui.openJournal.onclick = showJournal;
-  ui.closeJournal.onclick = closeJournal;
-  ui.journalResume.onclick = closeJournal;
-  ui.journal.oncancel = event => {
-    event.preventDefault();
-    closeJournal();
-  };
+  ui.openRecap.onclick = showRecap;
+  for (const panel of [ui.journal, ui.recap, ui.reader]) {
+    panel.oncancel = event => {
+      event.preventDefault();
+      if (panel === ui.reader) pauseFor(ui.journal);
+      else closePanel(panel);
+    };
+  }
   ui.endJournal.onclick = () => {
     ui.ending.close();
     showJournal();
@@ -304,14 +380,22 @@ function run() {
     ui.endStay.click();
   };
   ui.resumeCanvas.onclick = requestLook;
-  renderer.domElement.addEventListener('mousedown', () => {
-    if (!current) return;
+  renderer.domElement.addEventListener('mousedown', event => {
+    if (event.button !== 0 || !current || panelOpen()) return;
     if (dragLook) dragging = true;
     else requestLook();
   });
   document.addEventListener('mouseup', () => { dragging = false; });
-  document.addEventListener('pointerlockchange', syncPointer);
-  document.addEventListener('pointerlockerror', enableDragLook);
+  document.addEventListener('pointerlockchange', () => {
+    legacyLookPending = false;
+    if (panelOpen() && cameraLocked()) document.exitPointerLock();
+    syncPointer();
+  });
+  document.addEventListener('pointerlockerror', () => {
+    if (!legacyLookPending || panelOpen()) return;
+    legacyLookPending = false;
+    enableDragLook();
+  });
   window.addEventListener('blur', () => {
     dragging = false;
     keys.clear();
@@ -330,10 +414,15 @@ function run() {
   });
 
   document.addEventListener('keydown', event => {
-    if (event.code === 'KeyJ' && !event.repeat && current && !ui.ending.open) {
+    if ((event.code === 'KeyJ' || event.code === 'KeyL') && !event.repeat
+      && !event.altKey && !event.ctrlKey && !event.metaKey && !ui.ending.open) {
       event.preventDefault();
-      if (ui.journal.open) closeJournal();
-      else showJournal();
+      if (event.code === 'KeyJ') {
+        if (ui.journal.open) closePanel(ui.journal);
+        else if (ui.reader.open) pauseFor(ui.journal);
+        else showJournal();
+      } else if (ui.recap.open) closePanel(ui.recap);
+      else showRecap();
       return;
     }
     if (!gameplayActive()) return;
@@ -396,7 +485,7 @@ function run() {
     const position = ray.ray.intersectPlane(placementPlane, new THREE.Vector3());
     const reach = position && ray.ray.origin.distanceTo(position);
     if (!position || reach > ray.far) {
-      message(placementY === 0 ? '低头对准附近的地面或安放点。' : '请把准星对准附近的安放位置。');
+      operationHint(placementY === 0 ? '低头对准附近的地面或安放点。' : '请把准星对准附近的安放位置。');
       return;
     }
     const pose = {position, rotation: carryRotation, target};
@@ -404,7 +493,7 @@ function run() {
       if (!held.place(held, pose)) return;
     } else {
       if (Math.hypot(position.x, position.z) > level.radius - .2) {
-        message('这里已经是星球边缘了。');
+        operationHint('这里已经是星球边缘了。');
         return;
       }
       held.object.position.copy(position);
@@ -412,7 +501,7 @@ function run() {
       audio.sound('wood');
     }
     release();
-    save();
+    dispatch(visit, {type: 'checkpoint'});
   }
 
   function move(dt) {
@@ -466,6 +555,7 @@ function run() {
       if (elapsed >= messageUntil) ui.message.textContent = '';
       if (elapsed >= completeAt) {
         completeAt = Infinity;
+        dispatch(visit, {type: 'review'});
         if (current.id === 'earth') {
           const next = chapters.find(chapter => !progress.chapters[chapter.id]?.complete);
           ui.endingNote.textContent = next
