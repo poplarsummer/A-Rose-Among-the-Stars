@@ -5,6 +5,8 @@ import {createVanity} from './chapters/vanity.js';
 import {createDrunkard} from './chapters/drunkard.js';
 import {createMerchant} from './chapters/merchant.js';
 import {createLamp} from './chapters/lamp.js';
+import {createGeographer} from './chapters/geographer.js';
+import {createEarth} from './chapters/earth.js';
 import {createCover} from './cover.js';
 import {isUnlocked, readProgress, writeProgress} from './progress.js';
 import {createSound} from './sound.js';
@@ -35,7 +37,9 @@ function run() {
     {id: 'vanity', name: '326 号星球的爱虚荣者', location: '小行星 326', requires: 'king', create: createVanity},
     {id: 'drunkard', name: '327 号星球的酒鬼', location: '小行星 327', requires: 'vanity', create: createDrunkard},
     {id: 'merchant', name: '328 号星球的商人', location: '小行星 328', requires: 'drunkard', create: createMerchant},
-    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'merchant', create: createLamp}
+    {id: 'lamp', name: '329 号星球的点灯人', location: '小行星 329', requires: 'merchant', create: createLamp},
+    {id: 'geographer', name: '330 号星球的地理学家', location: '小行星 330', requires: 'lamp', create: createGeographer},
+    {id: 'earth', name: '地球 · 麦田与星光', location: '地球', requires: 'geographer', create: createEarth}
   ];
   const progress = readProgress(chapters);
   const audio = createSound();
@@ -181,7 +185,7 @@ function run() {
         state.complete = true;
         save();
         audio.sound('chime');
-        completeAt = elapsed + (chapter.id === 'lamp' ? 4 : 2.4);
+        completeAt = elapsed + (chapter.id === 'lamp' || chapter.id === 'earth' ? 4 : 2.4);
       }
     });
     camera.position.copy(level.spawn);
@@ -462,11 +466,11 @@ function run() {
       if (elapsed >= messageUntil) ui.message.textContent = '';
       if (elapsed >= completeAt) {
         completeAt = Infinity;
-        if (current.id === 'lamp') {
+        if (current.id === 'earth') {
           const next = chapters.find(chapter => !progress.chapters[chapter.id]?.complete);
           ui.endingNote.textContent = next
-            ? `手记里还有一页等着你。翻开「${next.name}」，继续走这段路。`
-            : '六页手记都写好了。你随时可以回来，再走一次这段路。';
+            ? `手记里还有一页空着。你可以回到「${next.name}」。`
+            : '八页手记都写好了。你随时可以翻回走过的星球。';
           pauseFor(ui.ending);
         } else showJournal();
       }
